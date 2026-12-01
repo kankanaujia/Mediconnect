@@ -64,22 +64,27 @@ const INFO: Record<string, HospitalInfo> = {
   },
   "guru nanak dev hospital": {
     desc: "The government teaching hospital of Amritsar, attached to Government Medical College.",
+    image: "/images/hospitals/gndh-amritsar.jpg",
   },
   "aiims new delhi": {
     desc: "All India Institute of Medical Sciences, India's leading public medical institute and hospital.",
     website: "https://www.aiims.edu/",
+    image: "/images/hospitals/aiims-delhi.jpg",
   },
   "sir ganga ram hospital": {
     desc: "A large non-profit multispeciality hospital in Rajinder Nagar, known for transplant and gastro care.",
     website: "https://sgrh.com/",
+    image: "/images/hospitals/sir-ganga-ram.jpg",
   },
   "indraprastha apollo hospitals": {
     desc: "A flagship Apollo hospital at Sarita Vihar offering advanced care across specialities.",
     website: "https://www.apollohospitals.com/",
+    image: "/images/hospitals/apollo-delhi.jpg",
   },
   "max super speciality hospital, saket": {
     desc: "A tertiary care hospital in Saket with strong cardiac, cancer and neuro programmes.",
     website: "https://www.maxhealthcare.in/",
+    image: "/images/hospitals/max-saket.jpg",
   },
 };
 
