@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
-import { fetchAll } from "@/lib/fetchAll";
+import { bookingStats } from "@/lib/bookingStats";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireHospital } from "@/lib/hospitalAuth";
-import { bookingFromRow } from "@/lib/bookingMeta";
-
-function istDate(offsetDays = 0) {
-  return new Date(Date.now() + 5.5 * 3600000 + offsetDays * 86400000).toISOString().slice(0, 10);
-}
 
 // Numbers for the hospital panel's overview tab.
 export async function GET() {
@@ -21,7 +16,7 @@ export async function GET() {
       .eq("id", hid)
       .single(),
     supabaseAdmin.from("doctors").select("id, approved, rejected_at").eq("hospital_id", hid),
-    fetchAll(() => supabaseAdmin.from("bookings").select("*").eq("hospital_id", hid).order("id")),
+    bookingStats(hid),
     supabaseAdmin
       .from("doctor_requests")
       .select("id", { count: "exact", head: true })
@@ -29,17 +24,7 @@ export async function GET() {
       .eq("status", "pending"),
   ]);
 
-  const rows = bookings.map((row) => ({ row, meta: bookingFromRow(row).meta }));
-  const today = istDate();
   const doctorRows = doctors.data ?? [];
-
-  const next7 = Array.from({ length: 7 }, (_, i) => {
-    const date = istDate(i);
-    return {
-      date,
-      count: rows.filter((b) => b.row.appointment_date === date && b.meta.status === "booked").length,
-    };
-  });
 
   return NextResponse.json({
     hospital: hospital.data,
@@ -48,15 +33,13 @@ export async function GET() {
       pending: doctorRows.filter((d) => d.approved !== true && !d.rejected_at).length,
     },
     bookings: {
-      today: rows.filter((b) => b.row.appointment_date === today && b.meta.status === "booked").length,
-      upcoming: rows.filter((b) => b.meta.status === "booked" && b.row.appointment_date >= today).length,
-      completed: rows.filter((b) => b.meta.status === "completed").length,
-      cancelled: rows.filter((b) => b.meta.status === "cancelled").length,
+      today: bookings.today,
+      upcoming: bookings.upcoming,
+      completed: bookings.completed,
+      cancelled: bookings.cancelled,
     },
-    revenuePaise: rows
-      .filter((b) => b.meta.paymentStatus === "paid")
-      .reduce((sum, b) => sum + (b.meta.amount ?? 0), 0),
+    revenuePaise: bookings.revenuePaise,
     pendingRequests: requests.count ?? 0,
-    next7,
+    next7: bookings.next7,
   });
 }
