@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -196,7 +197,7 @@ export default function BookAppointment() {
 
   const handleConfirm = async () => {
     if (!user?.id || !selectedDoctor || !selectedDate || !selectedTime) {
-      alert("Select hospital, specialist, doctor, date, and time.");
+      toast.error("Select hospital, specialist, doctor, date, and time.");
       return;
     }
 
@@ -222,7 +223,7 @@ export default function BookAppointment() {
     setSaving(false);
 
     if (!res.ok) {
-      alert(data.error || "Failed to book appointment");
+      toast.error(data.error || "Failed to book appointment");
       return;
     }
 
@@ -242,7 +243,7 @@ export default function BookAppointment() {
         },
       });
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error
           ? `${error.message} Your booking is saved as payment pending in your dashboard.`
           : "Payment was not completed. Your booking is saved as payment pending in your dashboard."

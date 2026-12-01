@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, confirmDialog } from "@/lib/toast";
 import {
   useCallback,
   useEffect,
@@ -254,7 +255,7 @@ export default function DoctorDashboard() {
   const withdrawRequest = async (id: string) => {
     const res = await fetch(`/api/doctor-requests/${id}`, { method: "DELETE" });
     const data = await res.json();
-    if (!res.ok) alert(data.error || "Could not withdraw the request");
+    if (!res.ok) toast.error(data.error || "Could not withdraw the request");
     await loadRequests();
   };
 
@@ -307,7 +308,7 @@ export default function DoctorDashboard() {
     const data = await res.json();
     setSavingProfile(false);
     if (!res.ok) {
-      alert(data.error || "Could not save your profile");
+      toast.error(data.error || "Could not save your profile");
       return;
     }
     setShowProfile(false);
@@ -334,7 +335,7 @@ export default function DoctorDashboard() {
     const data = await res.json();
 
     if (!res.ok) {
-      alert(data.error || "Failed to create slot");
+      toast.error(data.error || "Failed to create slot");
       return;
     }
 
@@ -359,7 +360,7 @@ export default function DoctorDashboard() {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      alert(err.error || "Could not send the request");
+      toast.error(err.error || "Could not send the request");
       return;
     }
 
@@ -385,7 +386,7 @@ export default function DoctorDashboard() {
     const data = await res.json();
 
     if (!res.ok) {
-      alert(data.error || "Failed to update slot");
+      toast.error(data.error || "Failed to update slot");
       return;
     }
 
@@ -433,7 +434,7 @@ export default function DoctorDashboard() {
     const data = await res.json();
 
     if (!res.ok) {
-      alert(data.error || "Failed to save schedule");
+      toast.error(data.error || "Failed to save schedule");
       return;
     }
 
@@ -482,7 +483,7 @@ export default function DoctorDashboard() {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      alert(err.error || "Could not send the request");
+      toast.error(err.error || "Could not send the request");
       return;
     }
 
@@ -496,7 +497,7 @@ export default function DoctorDashboard() {
 
   const handleCancelBooking = async (booking: Booking) => {
     const paid = booking.meta.paymentStatus === "paid";
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       paid
         ? `Cancel ${booking.patient_name}'s appointment? Their payment will be refunded in full.`
         : `Cancel ${booking.patient_name}'s appointment?`,
@@ -507,7 +508,7 @@ export default function DoctorDashboard() {
     const data = await res.json();
 
     if (!res.ok) {
-      alert(data.error || "Failed to cancel the appointment");
+      toast.error(data.error || "Failed to cancel the appointment");
       return;
     }
 
@@ -543,7 +544,7 @@ export default function DoctorDashboard() {
     const data = await res.json();
 
     if (!res.ok) {
-      alert(data.error || "Failed to update booking");
+      toast.error(data.error || "Failed to update booking");
       return;
     }
 
@@ -593,7 +594,7 @@ export default function DoctorDashboard() {
     );
 
     if (filtered.length === 0) {
-      alert("Schedule already exists");
+      toast.info("Schedule already exists");
       return;
     }
 
@@ -605,7 +606,7 @@ export default function DoctorDashboard() {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      alert(err?.error || "Failed to auto-generate schedules");
+      toast.error(err?.error || "Failed to auto-generate schedules");
       return;
     }
 
@@ -620,7 +621,7 @@ export default function DoctorDashboard() {
   // 🔥 GENERATE SLOTS FROM SCHEDULE (NEXT 7 DAYS)
   const generateSlotsFromSchedule = async () => {
     if (!user || schedules.length === 0) {
-      alert("No schedule found");
+      toast.info("No schedule found");
       return;
     }
 
@@ -669,7 +670,7 @@ export default function DoctorDashboard() {
       const filtered = newSlots.filter((s) => !existing.has(s.date.slice(0, 16)));
 
       if (filtered.length === 0) {
-        alert("No new slots generated (already exists)");
+        toast.info("No new slots generated (already exists)");
         return;
       }
 
@@ -683,7 +684,7 @@ export default function DoctorDashboard() {
 
       if (!res.ok) {
         const err = await res.json();
-        alert(err?.error || "Failed to insert slots");
+        toast.error(err?.error || "Failed to insert slots");
         return;
       }
 
@@ -692,12 +693,12 @@ export default function DoctorDashboard() {
         return;
       }
 
-      alert(`${filtered.length} slots generated successfully`);
+      toast.success(`${filtered.length} slots generated successfully`);
 
       await loadDoctorData(user.id);
     } catch (err) {
       console.error(err);
-      alert("Something went wrong");
+      toast.error("Something went wrong");
     }
   };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -55,7 +56,7 @@ export default function PrivacyPanel() {
       return;
     }
     localStorage.removeItem("user");
-    alert("Your account has been deleted.");
+    toast.success("Your account has been deleted.");
     router.push("/");
   };
 

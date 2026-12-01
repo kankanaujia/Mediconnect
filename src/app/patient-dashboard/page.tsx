@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, confirmDialog } from "@/lib/toast";
 import {
   useEffect,
   useMemo,
@@ -256,7 +257,7 @@ export default function PatientDashboard() {
     setSavingReview(false);
 
     if (!res.ok) {
-      alert(data.error || "Could not save your review");
+      toast.error(data.error || "Could not save your review");
       return;
     }
 
@@ -438,7 +439,7 @@ export default function PatientDashboard() {
     setSavingProfile(false);
 
     if (!res.ok) {
-      alert(data.error || "Failed to update profile");
+      toast.error(data.error || "Failed to update profile");
       return;
     }
 
@@ -475,7 +476,7 @@ export default function PatientDashboard() {
     setBookingSlot(null);
 
     if (!res.ok) {
-      alert(data.error || "Failed to book slot");
+      toast.error(data.error || "Failed to book slot");
       return;
     }
 
@@ -488,7 +489,7 @@ export default function PatientDashboard() {
     try {
       await handlePayForBooking(data.id);
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : "Payment was not completed.",
       );
     }
@@ -618,7 +619,7 @@ export default function PatientDashboard() {
 
       if (!selectedSlot) {
         setSavingBookingEdit(false);
-        alert("Select a valid daily slot.");
+        toast.error("Select a valid daily slot.");
         return;
       }
 
@@ -650,7 +651,7 @@ export default function PatientDashboard() {
     setSavingBookingEdit(false);
 
     if (!res.ok) {
-      alert(data.error || "Failed to update booking");
+      toast.error(data.error || "Failed to update booking");
       return;
     }
 
@@ -664,7 +665,7 @@ export default function PatientDashboard() {
 
   const handleCancelBooking = async (booking: Booking) => {
     const paid = booking.meta.paymentStatus === "paid";
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       paid
         ? "Cancel this appointment? Your payment will be refunded in full."
         : "Cancel this appointment?",
@@ -677,7 +678,7 @@ export default function PatientDashboard() {
     setCancellingBooking(null);
 
     if (!res.ok) {
-      alert(data.error || "Failed to cancel the appointment");
+      toast.error(data.error || "Failed to cancel the appointment");
       return;
     }
 
@@ -697,7 +698,7 @@ export default function PatientDashboard() {
     );
 
     if (data.refunded) {
-      alert(
+      toast.success(
         "Appointment cancelled. Your refund has been started and usually reaches your account in 5-7 working days.",
       );
     }
@@ -712,7 +713,7 @@ export default function PatientDashboard() {
     setRetryingNotification(null);
 
     if (!res.ok) {
-      alert(data.error || "Failed to send booking SMS.");
+      toast.error(data.error || "Failed to send booking SMS.");
       return;
     }
 
@@ -721,11 +722,11 @@ export default function PatientDashboard() {
     }
 
     if (data.notificationError) {
-      alert(`Notification retry finished with an issue: ${data.notificationError}`);
+      toast.error(`Notification retry finished with an issue: ${data.notificationError}`);
       return;
     }
 
-    alert("Booking SMS notification sent or queued successfully.");
+    toast.success("Booking SMS notification sent or queued successfully.");
   };
 
   if (!mounted || !user) return null;

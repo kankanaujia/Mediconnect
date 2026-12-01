@@ -1,9 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- doctor photos are external URLs entered by doctors, so plain <img> is used */
 
+import { scrollToTop } from "@/components/SmoothScroll";
+import { DoctorCardsSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { ArrowUp, Search } from "lucide-react";
 import { RatingSummary } from "@/components/StarRating";
 import { CITY_NAMES, cityFromText, inCity } from "@/lib/cities";
 import { TEAM_DOCTOR_IDS } from "@/lib/teamDoctors";
@@ -114,6 +116,22 @@ export default function DoctorsPage() {
       }));
   }, [visible]);
 
+  // One chip per city when several cities are shown, otherwise one per hospital.
+  const jumps = useMemo(
+    () =>
+      groups.length > 1
+        ? groups.map((g) => ({ id: anchorId(g.city), label: g.city }))
+        : (groups[0]?.hospitals ?? []).map((h) => ({ id: anchorId(h.name), label: h.name.trim() })),
+    [groups],
+  );
+
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 900);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <div className="bg-white">
       <section className="w-full bg-gradient-to-r from-[#dfe8ee] via-[#d6e3ea] to-[#cfdde6] px-5 pb-16 pt-28 md:py-36 md:pt-48 text-center">
@@ -216,13 +234,27 @@ export default function DoctorsPage() {
           </p>
         ) : null}
 
+        {!loaded ? <DoctorCardsSkeleton /> : null}
+        {jumps.length > 1 ? (
+          <nav aria-label="Jump to" className="mb-10 flex flex-wrap gap-2">
+            {jumps.map((j) => (
+              <a
+                key={j.id}
+                href={`#${j.id}`}
+                className="rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-700 transition hover:border-gray-800 hover:bg-gray-900 hover:text-white"
+              >
+                {j.label}
+              </a>
+            ))}
+          </nav>
+        ) : null}
         <div className="space-y-14">
           {groups.map((group) => (
-            <div key={group.city}>
+            <div key={group.city} id={anchorId(group.city)} className="scroll-mt-28">
               <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-600">{group.city}</p>
               <div className="space-y-10">
                 {group.hospitals.map((h) => (
-                  <div key={h.name}>
+                  <div key={h.name} id={anchorId(h.name)} className="scroll-mt-28">
                     <h2 className="mb-5 border-b pb-2 font-serif text-2xl font-semibold text-gray-800">
                       {h.name}
                       <span className="ml-2 text-sm font-normal text-gray-400">
@@ -273,6 +305,21 @@ export default function DoctorsPage() {
           ))}
         </div>
       </section>
+      {showTop ? (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          className="fixed bottom-24 right-6 z-40 rounded-full bg-gray-900 p-3 text-white shadow-lg transition hover:bg-black"
+          aria-label="Back to top"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      ) : null}
     </div>
   );
+}
+
+/** Anchor id for a city or hospital heading, e.g. "Park Hospital" -> "park-hospital". */
+function anchorId(name: string) {
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }

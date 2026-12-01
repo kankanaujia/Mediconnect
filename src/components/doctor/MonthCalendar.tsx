@@ -119,6 +119,7 @@ export default function MonthCalendar({ doctorId }: { doctorId: string }) {
         </div>
       </div>
 
+      <p className="mb-2 text-[11px] text-gray-400 sm:hidden">✓ visits · ○ free slots</p>
       {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
 
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-gray-500">
@@ -155,8 +156,20 @@ export default function MonthCalendar({ doctorId }: { doctorId: string }) {
                 {Number(date.slice(8))}
               </span>
               {info?.leave ? <span className="text-rose-600">Leave</span> : null}
-              {visits ? <span className="text-gray-800">{visits} visit{visits === 1 ? "" : "s"}</span> : null}
-              {free && date >= today ? <span className="text-amber-700">{free} free</span> : null}
+              {visits ? (
+                <span className="text-gray-800">
+                  {visits}
+                  <span className="hidden sm:inline"> visit{visits === 1 ? "" : "s"}</span>
+                  <span className="sm:hidden"> ✓</span>
+                </span>
+              ) : null}
+              {free && date >= today ? (
+                <span className="text-amber-700">
+                  {free}
+                  <span className="hidden sm:inline"> free</span>
+                  <span className="sm:hidden"> ○</span>
+                </span>
+              ) : null}
             </button>
           );
         })}

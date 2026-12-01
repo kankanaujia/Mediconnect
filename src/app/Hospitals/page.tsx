@@ -1,5 +1,6 @@
 "use client";
 
+import { HospitalRowsSkeleton } from "@/components/Skeleton";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -57,7 +58,7 @@ export default function HospitalsPage() {
       </section>
 
       <section className="mx-auto max-w-7xl space-y-28 px-6 pb-24">
-        {!loaded ? <p className="text-center text-gray-500">Loading hospitals...</p> : null}
+        {!loaded ? <HospitalRowsSkeleton /> : null}
         {loaded && visible.length === 0 ? (
           <p className="text-center text-gray-500">No partner hospitals in {city} yet. Try another city.</p>
         ) : null}

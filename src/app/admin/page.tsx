@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardSkeleton } from "@/components/Skeleton";
+import { toast, confirmDialog } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import RequestsList, { type DoctorRequest } from "@/components/panel/RequestsList";
@@ -139,7 +141,7 @@ export default function AdminDashboardPage() {
       body: JSON.stringify({ action, note }),
     });
     const data = await res.json();
-    if (!res.ok) alert(data.error || "Could not update the request");
+    if (!res.ok) toast.error(data.error || "Could not update the request");
     await loadAll();
   };
 
@@ -152,7 +154,7 @@ export default function AdminDashboardPage() {
     });
     const data = await res.json();
     setBusyId(null);
-    if (!res.ok) alert(data.error || "Could not update the hospital");
+    if (!res.ok) toast.error(data.error || "Could not update the hospital");
     await loadAll();
   };
 
@@ -176,7 +178,7 @@ export default function AdminDashboardPage() {
     const data = await res.json();
     setBusyId(null);
     if (!res.ok) {
-      alert(data.error || "Could not update the doctor");
+      toast.error(data.error || "Could not update the doctor");
       return;
     }
     await loadAll();
@@ -191,7 +193,7 @@ export default function AdminDashboardPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error || "Could not add the hospital");
+      toast.error(data.error || "Could not add the hospital");
       return;
     }
     setHospitalForm({ name: "", location: "", phone_number: "" });
@@ -201,7 +203,7 @@ export default function AdminDashboardPage() {
   const cancelBooking = async (booking: Booking) => {
     const paid = booking.meta.paymentStatus === "paid";
     if (
-      !window.confirm(
+      !await confirmDialog(
         `Cancel ${booking.patient_name}'s appointment with ${booking.doctor_name}?${paid ? " The payment will be refunded in full." : ""}`
       )
     ) {
@@ -212,7 +214,7 @@ export default function AdminDashboardPage() {
     const data = await res.json();
     setBusyId(null);
     if (!res.ok) {
-      alert(data.error || "Could not cancel the booking");
+      toast.error(data.error || "Could not cancel the booking");
       return;
     }
     await loadAll();
@@ -263,9 +265,7 @@ export default function AdminDashboardPage() {
           ))}
         </div>
 
-        {!stats ? (
-          <p className="mt-10 text-gray-500">Loading...</p>
-        ) : null}
+        {!stats ? <DashboardSkeleton /> : null}
 
         {stats && tab === "overview" ? (
           <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 text-sm text-gray-600 shadow-sm">
@@ -274,7 +274,7 @@ export default function AdminDashboardPage() {
               onClick={async () => {
                 const res = await fetch("/api/cron/doctor-agenda");
                 const data = await res.json();
-                alert(res.ok ? `Sent today's agenda to ${data.doctors} doctor(s) (${data.appointments} appointments).` : data.error);
+                (res.ok ? toast.success : toast.error)(res.ok ? `Sent today's agenda to ${data.doctors} doctor(s) (${data.appointments} appointments).` : data.error);
               }}
               className="rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50"
             >

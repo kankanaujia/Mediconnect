@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy Policy | MediConnect" };
+export const metadata = { title: "Privacy Policy" };
 
 const sections: { title: string; points: string[] }[] = [
   {
