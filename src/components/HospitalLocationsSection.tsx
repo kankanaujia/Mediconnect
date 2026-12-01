@@ -99,8 +99,8 @@ export default function HospitalLocationsSection({ compact = false }: { compact?
                   type="button"
                   key={hospital.id}
                   onClick={() => setSelectedId(hospital.id)}
-                  className={`block w-full cursor-pointer rounded-2xl border p-5 text-left transition-all duration-200 ${
-                    selected?.id === hospital.id ? "border-gray-400 shadow-md" : "border-gray-200 hover:shadow-sm"
+                  className={`card-lift block w-full cursor-pointer rounded-2xl border bg-white p-5 text-left ${
+                    selected?.id === hospital.id ? "border-cyan-500 shadow-md ring-1 ring-cyan-500" : "border-gray-200"
                   }`}
                 >
                   <div className="mb-2 flex items-center gap-4">

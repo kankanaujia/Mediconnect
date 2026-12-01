@@ -109,7 +109,7 @@ const emptySlotSelection = {
 
 export default function PatientDashboard() {
   const [user, setUser] = useState<User | null>(null);
-  const [city] = useCity();
+  const [city, setCity] = useCity();
   const [mounted, setMounted] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showSlotModal, setShowSlotModal] = useState(false);
@@ -155,12 +155,20 @@ export default function PatientDashboard() {
     setMounted(true);
     const storedUser = localStorage.getItem("user");
 
+    // "See daily slots" on a doctor's profile links here with ?slots=<doctor id>.
+    const wantedDoctor = new URLSearchParams(window.location.search).get("slots");
+
     if (!storedUser) {
-      router.push("/login");
+      router.push(
+        wantedDoctor
+          ? `/login?next=${encodeURIComponent(`/patient-dashboard?slots=${wantedDoctor}`)}`
+          : "/login",
+      );
       return;
     }
 
     const parsedUser = JSON.parse(storedUser) as User;
+    if (wantedDoctor) void openSlotsFor(wantedDoctor);
     setUser(parsedUser);
     setProfileForm({
       first_name: parsedUser.first_name || parsedUser.name?.split(" ")[0] || "",
@@ -351,9 +359,31 @@ export default function PatientDashboard() {
         .order("name"),
     ]);
 
-    setHospitals((hospitalResult.data as Hospital[]) ?? []);
-    setDoctors((doctorResult.data as Doctor[]) ?? []);
+    const loadedHospitals = (hospitalResult.data as Hospital[]) ?? [];
+    const loadedDoctors = (doctorResult.data as Doctor[]) ?? [];
+    setHospitals(loadedHospitals);
+    setDoctors(loadedDoctors);
+    return { loadedHospitals, loadedDoctors };
   };
+
+  // Opens the daily-slot picker with one doctor already chosen (and their city).
+  async function openSlotsFor(doctorId: string) {
+    const { loadedHospitals, loadedDoctors } = await loadPickerData();
+    const doctor = loadedDoctors.find((d) => d.id === doctorId);
+    window.history.replaceState(null, "", "/patient-dashboard");
+    if (!doctor) return;
+    const hospital = loadedHospitals.find((h) => h.id === doctor.hospital_id);
+    const doctorCity = cityFromText(hospital?.location);
+    if (doctorCity) setCity(doctorCity);
+    setSlotPickerDateFilter("all");
+    setSlotSelection({
+      hospitalId: doctor.hospital_id,
+      specialization: doctor.specialization,
+      doctorId: doctor.id,
+      reason: "",
+    });
+    setShowSlotModal(true);
+  }
 
   async function loadAvailableSlots(doctorId: string) {
     setLoadingSlots(true);
@@ -749,9 +779,20 @@ export default function PatientDashboard() {
             onClick={() => setShowProfile(true)}
             className="flex flex-col items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm transition hover:shadow-md"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-300 text-gray-700">
-              <UserRound className="h-7 w-7" />
-            </span>
+            {user.gender === "Male" || user.gender === "Female" ? (
+              // eslint-disable-next-line @next/next/no-img-element -- small static avatar
+              <img
+                src={user.gender === "Female" ? "/images/avatars/patient-female.png" : "/images/avatars/patient-male.png"}
+                alt=""
+                width={56}
+                height={56}
+                className="h-14 w-14 rounded-full shadow-sm"
+              />
+            ) : (
+              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-300 text-gray-700">
+                <UserRound className="h-7 w-7" />
+              </span>
+            )}
             <span className="max-w-140px truncate text-sm font-medium text-gray-700">
               {displayName}
             </span>

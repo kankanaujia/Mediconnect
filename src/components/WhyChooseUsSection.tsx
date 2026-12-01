@@ -1,5 +1,6 @@
 "use client";
 
+import Reveal from "@/components/Reveal";
 import Image from "next/image";
 
 import { CheckCircle } from "lucide-react";
@@ -35,12 +36,14 @@ export default function WhyChooseUsSection() {
           {/* Features */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-6 md:gap-y-8 mt-10">
             {features.map((item, index) => (
-              <div key={index} className="flex items-start gap-3">
+              <Reveal key={index} index={index}>
+              <div className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-[#8fb4c9] mt-1" />
                 <p className="text-gray-600 text-[15px] font-serif leading-relaxed">
                   {item}
                 </p>
               </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -48,46 +51,46 @@ export default function WhyChooseUsSection() {
         {/* RIGHT IMAGE GRID */}
         <div className="w-full md:w-1/2 grid grid-cols-2 gap-4 md:gap-6">
           {/* Top Wide */}
-          <div className="relative col-span-2 h-45 rounded-2xl overflow-hidden shadow-md">
+          <div className="relative col-span-2 h-45 group rounded-2xl overflow-hidden shadow-md transition-shadow duration-300 hover:shadow-xl">
             <Image
               src="/images/why1.png"
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 25vw"
-              className="object-cover"
+              className="card-zoom object-cover"
             />
           </div>
 
           {/* Middle Left */}
-          <div className="relative h-35 rounded-2xl overflow-hidden shadow-md">
+          <div className="relative h-35 group rounded-2xl overflow-hidden shadow-md transition-shadow duration-300 hover:shadow-xl">
             <Image
               src="/images/why2.png"
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 25vw"
-              className="object-cover"
+              className="card-zoom object-cover"
             />
           </div>
 
           {/* Middle Right */}
-          <div className="relative h-35 rounded-2xl overflow-hidden shadow-md">
+          <div className="relative h-35 group rounded-2xl overflow-hidden shadow-md transition-shadow duration-300 hover:shadow-xl">
             <Image
               src="/images/why3.png"
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 25vw"
-              className="object-cover"
+              className="card-zoom object-cover"
             />
           </div>
 
           {/* Bottom Wide */}
-          <div className="relative col-span-2 h-45 rounded-2xl overflow-hidden shadow-md">
+          <div className="relative col-span-2 h-45 group rounded-2xl overflow-hidden shadow-md transition-shadow duration-300 hover:shadow-xl">
             <Image
               src="/images/why4.png"
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 25vw"
-              className="object-cover"
+              className="card-zoom object-cover"
             />
           </div>
         </div>

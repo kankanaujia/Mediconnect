@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingList } from "@/components/panel/useBookingList";
 import { DashboardSkeleton } from "@/components/Skeleton";
 import { toast, confirmDialog } from "@/lib/toast";
 import { useRouter } from "next/navigation";
@@ -99,19 +100,20 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
   const [doctorFilter, setDoctorFilter] = useState("all");
   const [bookingFilter, setBookingFilter] = useState("all");
+  const [bookingSearch, setBookingSearch] = useState("");
+  const bookingList = useBookingList<Booking>("/api/admin/bookings", bookingFilter, bookingSearch);
+  const reloadBookings = bookingList.reload;
   const [hospitalForm, setHospitalForm] = useState({ name: "", location: "", phone_number: "" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [changeRequests, setChangeRequests] = useState<DoctorRequest[]>([]);
 
   const loadAll = useCallback(async () => {
-    const [statsRes, doctorsRes, hospitalsRes, bookingsRes] = await Promise.all([
+    const [statsRes, doctorsRes, hospitalsRes] = await Promise.all([
       fetch("/api/admin/stats"),
       fetch("/api/admin/doctors"),
       fetch("/api/admin/hospitals"),
-      fetch("/api/admin/bookings"),
     ]);
     const changesRes = await fetch("/api/doctor-requests");
 
@@ -120,19 +122,14 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const [s, d, h, b] = await Promise.all([
-      statsRes.json(),
-      doctorsRes.json(),
-      hospitalsRes.json(),
-      bookingsRes.json(),
-    ]);
+    const [s, d, h] = await Promise.all([statsRes.json(), doctorsRes.json(), hospitalsRes.json()]);
     setStats(s);
     setDoctors(Array.isArray(d) ? d : []);
     setHospitals(Array.isArray(h) ? h : []);
-    setBookings(Array.isArray(b) ? b : []);
+    reloadBookings();
     const c = await changesRes.json().catch(() => []);
     setChangeRequests(Array.isArray(c) ? c : []);
-  }, [router]);
+  }, [router, reloadBookings]);
 
   const decideChange = async (id: string, action: "approve" | "reject", note: string) => {
     const res = await fetch(`/api/doctor-requests/${id}`, {
@@ -222,9 +219,7 @@ export default function AdminDashboardPage() {
 
   const pending = doctors.filter((d) => d.status === "pending");
   const visibleDoctors = doctors.filter((d) => doctorFilter === "all" || d.status === doctorFilter);
-  const visibleBookings = bookings.filter(
-    (b) => bookingFilter === "all" || b.meta.status === bookingFilter
-  );
+  const visibleBookings = bookingList.items;
 
   return (
     <div className="min-h-screen bg-[#f9fafb] px-6 pb-16 pt-28">
@@ -501,6 +496,14 @@ export default function AdminDashboardPage() {
               <option value="completed">Completed</option>
               <option value="cancelled">Cancelled</option>
             </select>
+            <input
+              type="search"
+              value={bookingSearch}
+              onChange={(e) => setBookingSearch(e.target.value)}
+              placeholder="Search patient or doctor name"
+              aria-label="Search bookings"
+              className="ml-2 w-64 max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700"
+            />
             <div className="mt-4 overflow-x-auto rounded-xl border bg-white shadow-sm">
               <table className="w-full text-left text-sm text-gray-700">
                 <thead className="bg-gray-50 text-gray-500">
@@ -544,6 +547,21 @@ export default function AdminDashboardPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
+              <span>
+                {bookingList.loading ? "Loading..." : `Showing ${visibleBookings.length} booking${visibleBookings.length === 1 ? "" : "s"}`}
+              </span>
+              {bookingList.hasMore ? (
+                <button
+                  type="button"
+                  onClick={() => void bookingList.loadMore()}
+                  disabled={bookingList.moreLoading}
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                >
+                  {bookingList.moreLoading ? "Loading..." : "Load more"}
+                </button>
+              ) : null}
             </div>
           </div>
         ) : null}

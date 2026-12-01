@@ -34,10 +34,11 @@ export default function LoginPage() {
   // Already logged in: go straight to the right dashboard.
   useEffect(() => {
     let cancelled = false;
+    const next = nextPath();
     fetch("/api/auth/me")
       .then((res) => res.json())
       .then((me: { loggedIn: boolean; role?: Role }) => {
-        if (!cancelled && me.loggedIn && me.role) router.replace(dashboards[me.role]);
+        if (!cancelled && me.loggedIn && me.role) router.replace(me.role === "patient" && next ? next : dashboards[me.role]);
       })
       .catch(() => null);
     return () => {
@@ -72,7 +73,8 @@ export default function LoginPage() {
     localStorage.removeItem("mc_city"); // start from the profile city
     if (signedIn === "patient") localStorage.setItem("user", JSON.stringify(data));
     if (signedIn === "doctor") localStorage.setItem("doctor", JSON.stringify(data));
-    router.push(dashboards[signedIn] ?? "/");
+    const next = nextPath();
+    router.push(signedIn === "patient" && next ? next : (dashboards[signedIn] ?? "/"));
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -150,4 +152,10 @@ export default function LoginPage() {
       </div>
     </AuthCard>
   );
+}
+
+/** Page to open after a patient logs in (?next=/patient-dashboard...), only paths on this site. */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "";
 }

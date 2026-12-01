@@ -1,3 +1,4 @@
+import Reveal from "@/components/Reveal";
 export default function Services() {
   const services = [
     {
@@ -49,14 +50,15 @@ export default function Services() {
       <div className="border-t border-gray-200 mb-12"></div>
 
       {/* Cards */}
+      <Reveal>
       <div className="grid md:grid-cols-4 gap-0 border border-gray-200">
         {services.map((item, index) => (
           <div
             key={index}
-            className="p-6 md:p-10 border-b md:border-b-0 md:border-r border-gray-200 last:border-b-0 md:last:border-r-0 hover:bg-gray-50 transition-all duration-300"
+            className="group p-6 md:p-10 border-b md:border-b-0 md:border-r border-gray-200 last:border-b-0 md:last:border-r-0 hover:bg-gray-50 transition-all duration-300"
           >
             {/* Icon */}
-            <div className="w-14 h-14 flex items-center justify-center rounded-full bg-gray-100 mb-6 text-xl">
+            <div className="w-14 h-14 flex items-center justify-center rounded-full bg-gray-100 mb-6 text-xl transition-all duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:bg-cyan-50 group-hover:shadow-md">
               {item.icon}
             </div>
 
@@ -72,6 +74,7 @@ export default function Services() {
           </div>
         ))}
       </div>
+      </Reveal>
     </section>
   );
 }
