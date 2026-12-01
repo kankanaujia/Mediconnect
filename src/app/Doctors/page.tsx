@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- doctor photos are external URLs entered by doctors, so plain <img> is used */
 
+import Reveal from "@/components/Reveal";
 import { scrollToTop } from "@/components/SmoothScroll";
 import { DoctorCardsSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
@@ -262,18 +263,18 @@ export default function DoctorsPage() {
                       </span>
                     </h2>
                     <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                      {h.doctors.map((doc) => (
+                      {h.doctors.map((doc, i) => (
+                        <Reveal key={doc.id} index={i % 3}>
                         <Link
-                          key={doc.id}
                           href={`/Doctors/${doc.id}`}
-                          className="group rounded-xl border p-5 text-gray-600 transition hover:shadow-lg"
+                          className="group card-lift block h-full rounded-xl border bg-white p-5 text-gray-600"
                         >
                           <div className="mb-4 h-72 overflow-hidden rounded-lg bg-gray-100">
                             {doc.image_url ? (
                               <img
                                 src={doc.image_url}
                                 alt={doc.name}
-                                className="h-full w-full object-cover transition group-hover:scale-105"
+                                className="card-zoom h-full w-full object-cover"
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center font-serif text-5xl text-gray-400">
@@ -296,6 +297,7 @@ export default function DoctorsPage() {
                             <span className="font-medium underline">VIEW PROFILE →</span>
                           </div>
                         </Link>
+                        </Reveal>
                       ))}
                     </div>
                   </div>

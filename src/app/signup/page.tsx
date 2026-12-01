@@ -37,7 +37,7 @@ export default function SignupChooserPage() {
             <Link
               key={href}
               href={href}
-              className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-gray-400 hover:shadow-md"
+              className="card-lift flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
             >
               <Icon className="h-8 w-8 text-cyan-600" />
               <span className="text-lg font-semibold text-gray-800">{title}</span>

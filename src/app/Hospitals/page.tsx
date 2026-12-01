@@ -1,5 +1,6 @@
 "use client";
 
+import Reveal from "@/components/Reveal";
 import { HospitalRowsSkeleton } from "@/components/Skeleton";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,13 +69,14 @@ export default function HospitalsPage() {
           const info = hospitalInfo(hospital.name);
 
           return (
-            <div key={hospital.id} className="grid items-center gap-14 font-serif md:grid-cols-2">
+            <Reveal key={hospital.id}>
+            <div className="group grid items-center gap-14 font-serif md:grid-cols-2">
               <div className={isReverse ? "order-2" : "order-1"}>
                 <div className="overflow-hidden rounded-2xl shadow-md">
                   {info.image ? (
-                    <Image src={info.image} alt={hospital.name} width={600} height={400} />
+                    <Image src={info.image} alt={hospital.name} width={600} height={400} className="card-zoom" />
                   ) : (
-                    <div className="flex aspect-[3/2] w-full flex-col items-center justify-center gap-3 bg-linear-to-br from-[#dfe8ee] to-[#a8c1d3] p-8 text-center text-gray-700">
+                    <div className="card-zoom flex aspect-[3/2] w-full flex-col items-center justify-center gap-3 bg-linear-to-br from-[#dfe8ee] to-[#a8c1d3] p-8 text-center text-gray-700">
                       <Building2 className="h-16 w-16 text-white" />
                       <span className="text-2xl font-bold">{hospital.name}</span>
                       <span className="text-sm">{hospital.location}</span>
@@ -88,7 +90,7 @@ export default function HospitalsPage() {
 
                 <p className="mt-4 max-w-xl font-serif text-lg leading-relaxed text-gray-600">{info.desc}</p>
 
-                <div className="mt-6 rounded-2xl bg-[#a8c1d3] p-6 text-white shadow-lg backdrop-blur-md">
+                <div className="card-lift mt-6 rounded-2xl bg-[#a8c1d3] p-6 text-white shadow-lg backdrop-blur-md">
                   <div className="mb-4 flex items-center gap-3 opacity-90">
                     <span>📍</span>
                     <p className="font-serif">{hospital.address || hospital.location}</p>
@@ -119,6 +121,7 @@ export default function HospitalsPage() {
                 </div>
               </div>
             </div>
+            </Reveal>
           );
         })}
       </section>
