@@ -779,9 +779,20 @@ export default function PatientDashboard() {
             onClick={() => setShowProfile(true)}
             className="flex flex-col items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm transition hover:shadow-md"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-300 text-gray-700">
-              <UserRound className="h-7 w-7" />
-            </span>
+            {user.gender === "Male" || user.gender === "Female" ? (
+              // eslint-disable-next-line @next/next/no-img-element -- small static avatar
+              <img
+                src={user.gender === "Female" ? "/images/avatars/patient-female.png" : "/images/avatars/patient-male.png"}
+                alt=""
+                width={56}
+                height={56}
+                className="h-14 w-14 rounded-full shadow-sm"
+              />
+            ) : (
+              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-300 text-gray-700">
+                <UserRound className="h-7 w-7" />
+              </span>
+            )}
             <span className="max-w-140px truncate text-sm font-medium text-gray-700">
               {displayName}
             </span>
