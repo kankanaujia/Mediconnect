@@ -1,5 +1,6 @@
 "use client";
 
+import { useBookingList } from "@/components/panel/useBookingList";
 import { DashboardSkeleton } from "@/components/Skeleton";
 import { toast, confirmDialog } from "@/lib/toast";
 import { useRouter } from "next/navigation";
@@ -81,8 +82,10 @@ export default function HospitalPanelPage() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [requests, setRequests] = useState<DoctorRequest[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
   const [bookingFilter, setBookingFilter] = useState("booked");
+  const [bookingSearch, setBookingSearch] = useState("");
+  const bookingList = useBookingList<Booking>("/api/hospital/bookings", bookingFilter, bookingSearch);
+  const reloadBookings = bookingList.reload;
   const [profile, setProfile] = useState({ location: "", address: "", phone_number: "", email: "" });
   const [notice, setNotice] = useState("");
 
@@ -92,11 +95,10 @@ export default function HospitalPanelPage() {
       router.replace("/login");
       return;
     }
-    const [o, r, d, b] = await Promise.all([
+    const [o, r, d] = await Promise.all([
       res.json(),
       fetch("/api/doctor-requests").then((x) => x.json()),
       fetch("/api/hospital/doctors").then((x) => x.json()),
-      fetch("/api/hospital/bookings").then((x) => x.json()),
     ]);
     setOverview(o);
     setProfile({
@@ -107,8 +109,8 @@ export default function HospitalPanelPage() {
     });
     setRequests(Array.isArray(r) ? r : []);
     setDoctors(Array.isArray(d) ? d : []);
-    setBookings(Array.isArray(b) ? b : []);
-  }, [router]);
+    reloadBookings();
+  }, [router, reloadBookings]);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,7 +177,7 @@ export default function HospitalPanelPage() {
 
   const pendingRequests = requests.filter((r) => r.status === "pending");
   const pendingDoctors = doctors.filter((d) => d.status === "pending");
-  const visibleBookings = bookings.filter((b) => bookingFilter === "all" || b.meta.status === bookingFilter);
+  const visibleBookings = bookingList.items;
   const maxDay = Math.max(1, ...(overview?.next7.map((d) => d.count) ?? [1]));
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
@@ -317,8 +319,16 @@ export default function HospitalPanelPage() {
               <option value="cancelled">Cancelled</option>
               <option value="all">All</option>
             </select>
+            <input
+              type="search"
+              value={bookingSearch}
+              onChange={(e) => setBookingSearch(e.target.value)}
+              placeholder="Search patient or doctor name"
+              aria-label="Search bookings"
+              className="ml-2 w-64 max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700"
+            />
             <div className="mt-4 space-y-3">
-              {visibleBookings.length === 0 ? <p className="rounded-xl border bg-white p-6 text-gray-500">No appointments.</p> : null}
+              {!bookingList.loading && visibleBookings.length === 0 ? <p className="rounded-xl border bg-white p-6 text-gray-500">No appointments.</p> : null}
               {visibleBookings.map((b) => (
                 <div key={b.id} className="flex flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-sm text-gray-600">
@@ -342,6 +352,21 @@ export default function HospitalPanelPage() {
                   </div>
                 </div>
               ))}
+            </div>
+            <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
+              <span>
+                {bookingList.loading ? "Loading..." : `Showing ${visibleBookings.length} booking${visibleBookings.length === 1 ? "" : "s"}`}
+              </span>
+              {bookingList.hasMore ? (
+                <button
+                  type="button"
+                  onClick={() => void bookingList.loadMore()}
+                  disabled={bookingList.moreLoading}
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                >
+                  {bookingList.moreLoading ? "Loading..." : "Load more"}
+                </button>
+              ) : null}
             </div>
           </div>
         ) : null}
