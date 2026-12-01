@@ -144,6 +144,8 @@ Hospitals are real (name and address); doctors, patients and hospital logins are
 | Hospital staff | `hospital.patiala@demo.com` (Amar Hospital), `hospital.chandigarh@demo.com` (PGIMER), `hospital.ludhiana@demo.com` (DMCH), `hospital.amritsar@demo.com` (Amandeep), `hospital.delhi@demo.com` (AIIMS) | as named |
 | Doctor | e.g. `sanjay.verma@demo.com` (AIIMS Delhi), `gurleen.sandhu@demo.com` (DMCH Ludhiana) | see the script |
 
+`node scripts/rebalance-doctors.mjs` then spreads demo doctors so each hospital has 3 to 4 (`--undo` puts them back; run it before `seed-cities.mjs --remove`).
+
 The app shows each patient the hospitals, doctors and map of their profile city. The city dropdown (dashboard, Hospitals, Find Doctors, home page map, booking) switches city for the session.
 
 ## Deploying to Vercel
