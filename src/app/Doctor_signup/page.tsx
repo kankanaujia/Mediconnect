@@ -1,5 +1,6 @@
 "use client";
 
+import PasswordInput from "@/components/PasswordInput";
 import Link from "next/link";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import AuthCard, { inputClass, labelClass, primaryButtonClass } from "@/components/auth/AuthCard";
@@ -112,7 +113,7 @@ export default function DoctorSignupPage() {
 
         <div>
           <label className={labelClass}>Password * (min 8 characters)</label>
-          <input name="password" type="password" minLength={8} className={inputClass} value={form.password} onChange={update} required />
+          <PasswordInput name="password" minLength={8} className={inputClass} value={form.password} onChange={update} required />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

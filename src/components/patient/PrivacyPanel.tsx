@@ -1,5 +1,6 @@
 "use client";
 
+import PasswordInput from "@/components/PasswordInput";
 import { toast } from "@/lib/toast";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -125,8 +126,7 @@ export default function PrivacyPanel() {
               Your name, email, phone, address and appointment notes are erased and you will be logged out. Hospitals
               keep a record of past visits without anything that identifies you. This cannot be undone.
             </p>
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password to confirm"
