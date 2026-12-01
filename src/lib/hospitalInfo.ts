@@ -45,22 +45,27 @@ const INFO: Record<string, HospitalInfo> = {
   "dayanand medical college and hospital": {
     desc: "One of Punjab's largest teaching hospitals, known for cardiology, neurosciences and cancer care.",
     website: "https://www.dmch.edu/",
+    image: "/images/hospitals/dmc-ludhiana.jpg",
   },
   "christian medical college and hospital": {
     desc: "A historic teaching hospital on Brown Road serving Ludhiana since 1894, with a wide range of specialities.",
     website: "https://www.cmcludhiana.in/",
+    image: "/images/hospitals/cmc-ludhiana.jpg",
   },
   "fortis hospital ludhiana": {
     desc: "A modern multispeciality hospital on Chandigarh Road with advanced diagnostics and critical care.",
     website: "https://www.fortishealthcare.com/",
+    image: "/images/hospitals/fortis-ludhiana.jpg",
   },
   "amandeep hospital": {
     desc: "A well-known multispeciality hospital in Amritsar, especially for orthopaedics and trauma care.",
     website: "https://www.amandeephospital.org/",
+    image: "/images/hospitals/amandeep-amritsar.jpg",
   },
   "fortis escorts hospital amritsar": {
     desc: "A tertiary care hospital on the Majitha Verka bypass with heart, neuro and kidney care.",
     website: "https://www.fortishealthcare.com/",
+    image: "/images/hospitals/fortis-escorts-amritsar.jpg",
   },
   "guru nanak dev hospital": {
     desc: "The government teaching hospital of Amritsar, attached to Government Medical College.",
