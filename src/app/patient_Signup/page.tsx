@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff, Loader2, LocateFixed } from "lucide-react";
+import { CITY_NAMES, nearestCity } from "@/lib/cities";
 
 type SignupForm = {
   first_name: string;
@@ -64,7 +65,7 @@ export default function PatientSignup() {
       ({ coords }) => {
         setFormData((prev) => ({
           ...prev,
-          location: `Lat ${coords.latitude.toFixed(5)}, Lng ${coords.longitude.toFixed(5)}`,
+          location: nearestCity(coords.latitude, coords.longitude),
         }));
         setFetchingLocation(false);
       },
@@ -98,6 +99,7 @@ export default function PatientSignup() {
       }
 
       localStorage.setItem("user", JSON.stringify(data));
+      localStorage.removeItem("mc_city");
       router.push("/patient-dashboard");
     } catch (err) {
       console.error(err);
@@ -258,17 +260,22 @@ export default function PatientSignup() {
                   />
                 </Field>
 
-                <Field label="Location *">
+                <Field label="City *">
                   <div className="flex flex-col gap-3 sm:flex-row">
-                    <input
-                      type="text"
+                    <select
                       name="location"
                       value={formData.location}
                       onChange={handleChange}
                       required
-                      placeholder="City, area, or current coordinates"
                       className={`${inputClassName} flex-1`}
-                    />
+                    >
+                      <option value="">Select your city</option>
+                      {CITY_NAMES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
                     <button
                       type="button"
                       onClick={handleUseCurrentLocation}
@@ -276,9 +283,12 @@ export default function PatientSignup() {
                       className="inline-flex min-w-190px items-center justify-center gap-2 rounded-2xl border border-[#111111] px-4 py-4 text-sm font-medium text-[#111111] transition hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <LocateFixed className="h-4 w-4" />
-                      {fetchingLocation ? "Fetching..." : "Use Current Location"}
+                      {fetchingLocation ? "Finding..." : "Use Current Location"}
                     </button>
                   </div>
+                  <p className="mt-2 text-xs text-[#7a7a7a]">
+                    We show you hospitals and doctors in this city. You can switch cities any time.
+                  </p>
                 </Field>
 
                 <Field label="Address *">

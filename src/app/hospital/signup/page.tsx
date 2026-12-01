@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import AuthCard, { inputClass, labelClass, primaryButtonClass } from "@/components/auth/AuthCard";
+import { CITY_NAMES } from "@/lib/cities";
 
 const emptyForm = {
   hospital_name: "",
@@ -21,7 +22,7 @@ export default function HospitalSignupPage() {
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
-  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -67,7 +68,14 @@ export default function HospitalSignupPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass}>City *</label>
-            <input name="location" className={inputClass} value={form.location} onChange={update} placeholder="Patiala" required />
+            <select name="location" className={inputClass} value={form.location} onChange={update} required>
+              <option value="">Select city</option>
+              {CITY_NAMES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className={labelClass}>Phone *</label>

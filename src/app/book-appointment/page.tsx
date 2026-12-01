@@ -7,6 +7,9 @@ import {
   type ScheduleEntry,
 } from "@/lib/doctorSchedule";
 import { launchRazorpayCheckout } from "@/lib/razorpayClient";
+import CitySelect from "@/components/CitySelect";
+import { inCity } from "@/lib/cities";
+import { useCity } from "@/lib/useCity";
 
 type Hospital = {
   id: string;
@@ -83,6 +86,7 @@ export default function BookAppointment() {
     phone?: string;
   } | null>(null);
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
+  const [city] = useCity();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [selectedHospitalId, setSelectedHospitalId] = useState("");
   const [selectedSpecialization, setSelectedSpecialization] = useState("");
@@ -115,26 +119,33 @@ export default function BookAppointment() {
     setUser(JSON.parse(storedUser));
   }, [router]);
 
+  // Hospitals in the browsing city (plus a hospital picked from a doctor's profile link).
+  const cityHospitals = useMemo(
+    () => hospitals.filter((h) => inCity(h.location, city) || h.id === selectedHospitalId),
+    [hospitals, city, selectedHospitalId],
+  );
+  const cityHospitalIds = useMemo(() => new Set(cityHospitals.map((h) => h.id)), [cityHospitals]);
+
   const filteredDoctors = useMemo(() => {
     return doctors.filter((doctor) => {
       const hospitalMatch = selectedHospitalId
         ? doctor.hospital_id === selectedHospitalId
-        : true;
+        : cityHospitalIds.has(doctor.hospital_id);
       const specializationMatch = selectedSpecialization
         ? doctor.specialization === selectedSpecialization
         : true;
 
       return hospitalMatch && specializationMatch;
     });
-  }, [doctors, selectedHospitalId, selectedSpecialization]);
+  }, [doctors, cityHospitalIds, selectedHospitalId, selectedSpecialization]);
 
   const specializations = useMemo(() => {
     const relevantDoctors = doctors.filter((doctor) =>
-      selectedHospitalId ? doctor.hospital_id === selectedHospitalId : true
+      selectedHospitalId ? doctor.hospital_id === selectedHospitalId : cityHospitalIds.has(doctor.hospital_id)
     );
 
     return [...new Set(relevantDoctors.map((doctor) => doctor.specialization))].sort();
-  }, [doctors, selectedHospitalId]);
+  }, [doctors, cityHospitalIds, selectedHospitalId]);
 
   const selectedDoctor = filteredDoctors.find((doctor) => doctor.id === selectedDoctorId);
 
@@ -259,6 +270,9 @@ export default function BookAppointment() {
             and the doctor&apos;s managed schedule. Each special appointment reserves
             a 20 minute slot.
           </p>
+          <div className="mt-5">
+            <CitySelect />
+          </div>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2 text-gray-800">
             <select
@@ -272,8 +286,8 @@ export default function BookAppointment() {
               }}
               className="w-full min-w-0 rounded-2xl border border-gray-200 p-2 text-gray-800"
             >
-              <option value="">Select Hospital</option>
-              {hospitals.map((hospital) => (
+              <option value="">{`Select Hospital in ${city}`}</option>
+              {cityHospitals.map((hospital) => (
                 <option key={hospital.id} value={hospital.id}>
                   {hospital.name}
                 </option>

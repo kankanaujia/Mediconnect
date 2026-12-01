@@ -68,6 +68,7 @@ export default function LoginPage() {
     // The patient and doctor dashboards read the profile saved here.
     localStorage.removeItem("user");
     localStorage.removeItem("doctor");
+    localStorage.removeItem("mc_city"); // start from the profile city
     if (signedIn === "patient") localStorage.setItem("user", JSON.stringify(data));
     if (signedIn === "doctor") localStorage.setItem("doctor", JSON.stringify(data));
     router.push(dashboards[signedIn] ?? "/");

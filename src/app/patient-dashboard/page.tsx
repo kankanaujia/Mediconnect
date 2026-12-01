@@ -13,6 +13,10 @@ import VideoCallButton from "@/components/VideoCallButton";
 import { UserRound, X } from "lucide-react";
 import { StarInput, Stars } from "@/components/StarRating";
 import PrivacyPanel from "@/components/patient/PrivacyPanel";
+import CitySelect from "@/components/CitySelect";
+import HospitalLocationsSection from "@/components/HospitalLocationsSection";
+import { CITY_NAMES, cityFromText, inCity } from "@/lib/cities";
+import { resetCityToProfile, useCity } from "@/lib/useCity";
 import { supabase } from "@/lib/supabase";
 import { launchRazorpayCheckout } from "@/lib/razorpayClient";
 import {
@@ -104,6 +108,7 @@ const emptySlotSelection = {
 
 export default function PatientDashboard() {
   const [user, setUser] = useState<User | null>(null);
+  const [city] = useCity();
   const [mounted, setMounted] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showSlotModal, setShowSlotModal] = useState(false);
@@ -166,7 +171,7 @@ export default function PatientDashboard() {
       phone: parsedUser.phone || "",
       gender: parsedUser.gender || "",
       date_of_birth: parsedUser.date_of_birth || "",
-      location: parsedUser.location || "",
+      location: cityFromText(parsedUser.location) || "",
       address: parsedUser.address || "",
     });
     void loadPatientBookings(parsedUser.id);
@@ -270,8 +275,19 @@ export default function PatientDashboard() {
     user?.name ||
     user?.email;
 
+  // Only hospitals (and their doctors) in the city the patient is browsing.
+  const cityHospitals = useMemo(
+    () => hospitals.filter((hospital) => inCity(hospital.location, city)),
+    [hospitals, city],
+  );
+  const cityHospitalIds = useMemo(
+    () => new Set(cityHospitals.map((hospital) => hospital.id)),
+    [cityHospitals],
+  );
+
   const filteredDoctors = useMemo(() => {
     return doctors.filter((doctor) => {
+      if (!cityHospitalIds.has(doctor.hospital_id)) return false;
       const hospitalMatch = slotSelection.hospitalId
         ? doctor.hospital_id === slotSelection.hospitalId
         : true;
@@ -281,7 +297,7 @@ export default function PatientDashboard() {
 
       return hospitalMatch && specializationMatch;
     });
-  }, [doctors, slotSelection.hospitalId, slotSelection.specialization]);
+  }, [doctors, cityHospitalIds, slotSelection.hospitalId, slotSelection.specialization]);
 
   const availableSlotDates = useMemo(() => {
     const dates = new Set(
@@ -301,12 +317,12 @@ export default function PatientDashboard() {
     const relevantDoctors = doctors.filter((doctor) =>
       slotSelection.hospitalId
         ? doctor.hospital_id === slotSelection.hospitalId
-        : true,
+        : cityHospitalIds.has(doctor.hospital_id),
     );
     return [
       ...new Set(relevantDoctors.map((doctor) => doctor.specialization)),
     ].sort();
-  }, [doctors, slotSelection.hospitalId]);
+  }, [doctors, cityHospitalIds, slotSelection.hospitalId]);
 
   const handleLogout = () => {
     void fetch("/api/auth/logout", { method: "POST" });
@@ -428,6 +444,7 @@ export default function PatientDashboard() {
 
     setUser(data);
     localStorage.setItem("user", JSON.stringify(data));
+    resetCityToProfile(); // browse the newly saved city
     setShowProfile(false);
   };
 
@@ -724,7 +741,8 @@ export default function PatientDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <CitySelect />
           <button
             type="button"
             onClick={() => setShowProfile(true)}
@@ -1110,6 +1128,10 @@ export default function PatientDashboard() {
         </div>
       </div>
 
+      <div className="mt-10">
+        <HospitalLocationsSection compact />
+      </div>
+
       {showProfile && (
         <div className="absolute inset-0 z-30 flex items-start justify-center bg-black/30 px-4 py-24 backdrop-blur-[2px]">
           <div className="w-full max-w-2xl rounded-[28px] bg-white p-6 shadow-[0_30px_80px_rgba(15,23,42,0.25)] sm:p-8">
@@ -1207,15 +1229,21 @@ export default function PatientDashboard() {
                 </ProfileField>
               </div>
 
-              <ProfileField label="Location">
-                <input
-                  type="text"
+              <ProfileField label="City">
+                <select
                   name="location"
                   value={profileForm.location}
                   onChange={handleProfileChange}
                   required
                   className={profileInputClassName}
-                />
+                >
+                  <option value="">Select your city</option>
+                  {CITY_NAMES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </ProfileField>
 
               <ProfileField label="Address">
@@ -1287,8 +1315,10 @@ export default function PatientDashboard() {
                 }}
                 className="rounded-2xl border border-gray-200 p-4"
               >
-                <option value="">Select Hospital</option>
-                {hospitals.map((hospital) => (
+                <option value="">
+                  {cityHospitals.length ? `Select Hospital in ${city}` : `No hospitals in ${city} yet`}
+                </option>
+                {cityHospitals.map((hospital) => (
                   <option key={hospital.id} value={hospital.id}>
                     {hospital.name}
                   </option>
