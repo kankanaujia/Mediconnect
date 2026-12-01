@@ -105,7 +105,7 @@ export default function BookAppointment() {
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (!storedUser) {
-      router.push("/Patient_login");
+      router.push("/login");
       return;
     }
 

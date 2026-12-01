@@ -68,11 +68,14 @@ export default function Navbar() {
     </>
   ) : (
     <>
-      <Link href="/Patient_login" className={pill}>
-        Patient Login
+      <Link href="/login" className={pill}>
+        Login
       </Link>
-      <Link href="/Doctor_login" className={pill}>
-        Doctor Login
+      <Link
+        href="/signup"
+        className="px-5 py-2 rounded-full font-serif bg-gray-800 text-white hover:bg-gray-900 transition text-center"
+      >
+        Sign up
       </Link>
     </>
   );

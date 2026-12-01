@@ -87,7 +87,7 @@ export default function HospitalPanelPage() {
   const loadAll = useCallback(async () => {
     const res = await fetch("/api/hospital/overview");
     if (res.status === 401) {
-      router.replace("/hospital/login");
+      router.replace("/login");
       return;
     }
     const [o, r, d, b] = await Promise.all([
@@ -171,11 +171,6 @@ export default function HospitalPanelPage() {
     await loadAll();
   };
 
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/hospital/login");
-  };
-
   const pendingRequests = requests.filter((r) => r.status === "pending");
   const pendingDoctors = doctors.filter((d) => d.status === "pending");
   const visibleBookings = bookings.filter((b) => bookingFilter === "all" || b.meta.status === bookingFilter);
@@ -197,9 +192,6 @@ export default function HospitalPanelPage() {
             <h1 className="text-2xl font-bold text-gray-800 sm:text-3xl">{overview?.hospital?.name ?? "Hospital Panel"}</h1>
             <p className="text-gray-500">{overview?.hospital?.location ?? "Manage doctors, schedules and appointments"}</p>
           </div>
-          <button onClick={() => void logout()} className="rounded-lg border border-red-500 px-5 py-2 text-red-600 hover:bg-red-50">
-            Logout
-          </button>
         </div>
 
         {notice ? (
