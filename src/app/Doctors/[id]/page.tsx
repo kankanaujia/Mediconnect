@@ -136,7 +136,7 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
                 Book an appointment
               </Link>
               <Link
-                href="/patient-dashboard"
+                href={`/patient-dashboard?slots=${doctor.id}`}
                 className="rounded-lg border border-gray-300 px-6 py-3 font-medium text-gray-700 hover:bg-gray-50"
               >
                 See daily slots
