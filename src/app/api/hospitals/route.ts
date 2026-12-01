@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 export async function GET() {
   const { data, error } = await supabaseAdmin
     .from("hospitals")
-    .select("id, name, location, phone_number, rating")
+    .select("id, name, location, address, phone_number, rating")
     .eq("approved", true)
     .order("name");
 

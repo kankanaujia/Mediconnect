@@ -129,6 +129,23 @@ It only fills in what is missing and never overwrites existing data. It creates 
 | Patient | `patient@demo.com` | `demo123` |
 | Doctor | `doctor@demo.com` | `demo123` |
 
+### More cities
+
+```bash
+node scripts/seed-cities.mjs           # real hospitals in Chandigarh, Ludhiana, Amritsar and Delhi, with demo doctors and slots
+node scripts/seed-cities.mjs --remove  # undo everything the script added
+```
+
+Hospitals are real (name and address); doctors, patients and hospital logins are demo data. Every account below uses the password `demo123`.
+
+| Role | Email | City |
+| --- | --- | --- |
+| Patient | `patient.chandigarh@demo.com`, `patient.ludhiana@demo.com`, `patient.amritsar@demo.com`, `patient.delhi@demo.com` | as named |
+| Hospital staff | `hospital.patiala@demo.com` (Amar Hospital), `hospital.chandigarh@demo.com` (PGIMER), `hospital.ludhiana@demo.com` (DMCH), `hospital.amritsar@demo.com` (Amandeep), `hospital.delhi@demo.com` (AIIMS) | as named |
+| Doctor | e.g. `sanjay.verma@demo.com` (AIIMS Delhi), `gurleen.sandhu@demo.com` (DMCH Ludhiana) | see the script |
+
+The app shows each patient the hospitals, doctors and map of their profile city. The city dropdown (dashboard, Hospitals, Find Doctors, home page map, booking) switches city for the session.
+
 ## Deploying to Vercel
 
 1. Push the project to GitHub and import it at [vercel.com/new](https://vercel.com/new). Framework: Next.js; no build settings to change.

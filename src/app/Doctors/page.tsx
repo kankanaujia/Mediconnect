@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { RatingSummary } from "@/components/StarRating";
+import { CITY_NAMES, inCity } from "@/lib/cities";
+import { useCity } from "@/lib/useCity";
 
 type Doctor = {
   id: string;
@@ -30,7 +32,10 @@ export default function DoctorsPage() {
   const [hospital, setHospital] = useState("");
   const [specialization, setSpecialization] = useState("");
   const [sort, setSort] = useState("name");
-  const [city, setCity] = useState("");
+  // Starts on the patient's city; "All cities" shows everyone.
+  const [sharedCity, setSharedCity] = useCity();
+  const [allCities, setAllCities] = useState(false);
+  const city = allCities ? "" : sharedCity;
 
   useEffect(() => {
     let cancelled = false;
@@ -55,17 +60,14 @@ export default function DoctorsPage() {
     [doctors]
   );
 
-  const cities = useMemo(
-    () => [...new Set(doctors.map((d) => (d.hospital_location ?? "").trim()).filter(Boolean))].sort(),
-    [doctors]
-  );
+  const cities = CITY_NAMES;
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
     const list = doctors.filter(
       (d) =>
         (!hospital || d.hospital_id === hospital) &&
-        (!city || (d.hospital_location ?? "").trim().toLowerCase() === city.toLowerCase()) &&
+        inCity(d.hospital_location, city) &&
         (!specialization || d.specialization === specialization) &&
         (!term ||
           [d.name, d.specialization, d.hospital_name].some((f) => f.toLowerCase().includes(term)))
@@ -82,7 +84,7 @@ export default function DoctorsPage() {
     return list;
   }, [doctors, hospital, specialization, search, sort, city]);
 
-  const hasFilters = Boolean(search || hospital || specialization || city);
+  const hasFilters = Boolean(search || hospital || specialization);
 
   return (
     <div className="bg-white">
@@ -121,7 +123,8 @@ export default function DoctorsPage() {
           <select
             value={city}
             onChange={(e) => {
-              setCity(e.target.value);
+              setAllCities(!e.target.value);
+              if (e.target.value) setSharedCity(e.target.value);
               setHospital("");
             }}
             className="w-full min-w-0 rounded-lg border px-4 py-3 text-gray-600"
@@ -141,7 +144,7 @@ export default function DoctorsPage() {
           >
             <option value="">All hospitals</option>
             {hospitals
-              .filter((h) => !city || (h.location ?? "").trim().toLowerCase() === city.toLowerCase())
+              .filter((h) => inCity(h.location, city))
               .map((h) => (
               <option key={h.id} value={h.id}>
                 {h.name}
@@ -169,7 +172,6 @@ export default function DoctorsPage() {
                 setSearch("");
                 setHospital("");
                 setSpecialization("");
-                setCity("");
               }}
               className="text-blue-500 hover:underline"
             >
@@ -182,7 +184,7 @@ export default function DoctorsPage() {
       <section className="mx-auto max-w-6xl px-5 md:px-6 pb-16">
         {loaded && visible.length === 0 ? (
           <p className="rounded-xl border p-8 text-center text-gray-500">
-            No doctors match your search. Try a different specialty or hospital.
+            No doctors match your search{city ? ` in ${city}` : ""}. Try a different specialty, hospital or city.
           </p>
         ) : null}
 
