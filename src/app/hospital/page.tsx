@@ -1,5 +1,6 @@
 "use client";
 
+import DoctorScheduleDialog from "@/components/panel/DoctorScheduleDialog";
 import { useBookingList } from "@/components/panel/useBookingList";
 import { DashboardSkeleton } from "@/components/Skeleton";
 import { toast, confirmDialog } from "@/lib/toast";
@@ -84,6 +85,7 @@ export default function HospitalPanelPage() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [bookingFilter, setBookingFilter] = useState("booked");
   const [bookingSearch, setBookingSearch] = useState("");
+  const [scheduleFor, setScheduleFor] = useState<{ id: string; name: string; specialization?: string } | null>(null);
   const bookingList = useBookingList<Booking>("/api/hospital/bookings", bookingFilter, bookingSearch);
   const reloadBookings = bookingList.reload;
   const [profile, setProfile] = useState({ location: "", address: "", phone_number: "", email: "" });
@@ -291,6 +293,11 @@ export default function HospitalPanelPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge value={d.status} />
+                  {d.status === "approved" ? (
+                    <button type="button" onClick={() => setScheduleFor(d)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                      Schedule
+                    </button>
+                  ) : null}
                   {d.status !== "approved" ? (
                     <button onClick={() => void reviewDoctor(d.id, "approve")} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm text-white hover:bg-emerald-700">
                       Approve
@@ -306,6 +313,8 @@ export default function HospitalPanelPage() {
             ))}
           </div>
         ) : null}
+
+        <DoctorScheduleDialog doctor={scheduleFor} onClose={() => setScheduleFor(null)} />
 
         {overview && tab === "appointments" ? (
           <div className="mt-8">

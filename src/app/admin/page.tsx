@@ -1,5 +1,6 @@
 "use client";
 
+import DoctorScheduleDialog from "@/components/panel/DoctorScheduleDialog";
 import { useBookingList } from "@/components/panel/useBookingList";
 import { DashboardSkeleton } from "@/components/Skeleton";
 import { toast, confirmDialog } from "@/lib/toast";
@@ -103,6 +104,7 @@ export default function AdminDashboardPage() {
   const [doctorFilter, setDoctorFilter] = useState("all");
   const [bookingFilter, setBookingFilter] = useState("all");
   const [bookingSearch, setBookingSearch] = useState("");
+  const [scheduleFor, setScheduleFor] = useState<{ id: string; name: string; specialization?: string } | null>(null);
   const bookingList = useBookingList<Booking>("/api/admin/bookings", bookingFilter, bookingSearch);
   const reloadBookings = bookingList.reload;
   const [hospitalForm, setHospitalForm] = useState({ name: "", location: "", phone_number: "" });
@@ -386,7 +388,16 @@ export default function AdminDashboardPage() {
                       <td className="px-4 py-3">
                         <Badge value={d.status} />
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                        {d.status === "approved" ? (
+                          <button
+                            type="button"
+                            onClick={() => setScheduleFor(d)}
+                            className="mr-4 text-gray-700 hover:underline"
+                          >
+                            Schedule
+                          </button>
+                        ) : null}
                         {d.status !== "approved" ? (
                           <button
                             disabled={busyId === d.id}
@@ -483,6 +494,8 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         ) : null}
+
+        <DoctorScheduleDialog doctor={scheduleFor} onClose={() => setScheduleFor(null)} />
 
         {stats && tab === "bookings" ? (
           <div className="mt-8">
