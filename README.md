@@ -146,6 +146,8 @@ Hospitals are real (name and address); doctors, patients and hospital logins are
 
 `node scripts/rebalance-doctors.mjs` then spreads demo doctors so each hospital has 3 to 4 (`--undo` puts them back; run it before `seed-cities.mjs --remove`).
 
+`node scripts/seed-history.mjs` fills the last 3 months with demo slots and visits for every doctor (past visits only, no real payments; `--remove` undoes it). Each doctor's month calendar (doctor dashboard and public profile) shows them.
+
 The app shows each patient the hospitals, doctors and map of their profile city. The city dropdown (dashboard, Hospitals, Find Doctors, home page map, booking) switches city for the session.
 
 ## Deploying to Vercel

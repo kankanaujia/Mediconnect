@@ -47,3 +47,4 @@ next-env.d.ts
 scripts/.demo-seed.json
 scripts/.city-seed.json
 scripts/.rebalance.json
+scripts/.history-seed.json

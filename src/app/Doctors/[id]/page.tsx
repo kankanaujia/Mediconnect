@@ -5,6 +5,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, Building2, GraduationCap, IndianRupee, Stethoscope } from "lucide-react";
 import { RatingSummary, Stars } from "@/components/StarRating";
+import MonthCalendar from "@/components/doctor/MonthCalendar";
 
 type Review = {
   id: string;
@@ -142,6 +143,14 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
             </div>
           </div>
         </div>
+
+        <section className="mt-14">
+          <h2 className="font-serif text-2xl font-semibold text-gray-900">Schedule</h2>
+          <p className="mb-5 mt-1 text-sm text-gray-500">
+            Visits and open slots for the last 3 months and the month ahead.
+          </p>
+          <MonthCalendar doctorId={doctor.id} />
+        </section>
 
         <section className="mt-14">
           <h2 className="font-serif text-2xl font-semibold text-gray-900">Patient reviews</h2>

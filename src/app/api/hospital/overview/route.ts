@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchAll } from "@/lib/fetchAll";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireHospital } from "@/lib/hospitalAuth";
 import { bookingFromRow } from "@/lib/bookingMeta";
@@ -20,7 +21,7 @@ export async function GET() {
       .eq("id", hid)
       .single(),
     supabaseAdmin.from("doctors").select("id, approved, rejected_at").eq("hospital_id", hid),
-    supabaseAdmin.from("bookings").select("*").eq("hospital_id", hid),
+    fetchAll(() => supabaseAdmin.from("bookings").select("*").eq("hospital_id", hid).order("id")),
     supabaseAdmin
       .from("doctor_requests")
       .select("id", { count: "exact", head: true })
@@ -28,7 +29,7 @@ export async function GET() {
       .eq("status", "pending"),
   ]);
 
-  const rows = (bookings.data ?? []).map((row) => ({ row, meta: bookingFromRow(row).meta }));
+  const rows = bookings.map((row) => ({ row, meta: bookingFromRow(row).meta }));
   const today = istDate();
   const doctorRows = doctors.data ?? [];
 
