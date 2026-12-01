@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAdmin } from "@/lib/adminAuth";
 import { bookingFromRow } from "@/lib/bookingMeta";
+import { fetchAll } from "@/lib/fetchAll";
 
 export async function GET() {
   const auth = await requireAdmin();
@@ -11,11 +12,11 @@ export async function GET() {
     supabaseAdmin.from("patients").select("id", { count: "exact", head: true }),
     supabaseAdmin.from("doctors").select("approved, rejected_at"),
     supabaseAdmin.from("hospitals").select("id", { count: "exact", head: true }),
-    supabaseAdmin.from("bookings").select("*"),
+    fetchAll(() => supabaseAdmin.from("bookings").select("*").order("id")),
   ]);
 
   const doctorRows = doctors.data ?? [];
-  const bookingMeta = (bookings.data ?? []).map((row) => bookingFromRow(row).meta);
+  const bookingMeta = bookings.map((row) => bookingFromRow(row).meta);
 
   const revenue = bookingMeta
     .filter((meta) => meta.paymentStatus === "paid")

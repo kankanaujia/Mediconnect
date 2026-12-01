@@ -272,6 +272,10 @@ async function seed() {
 }
 
 async function remove() {
+  if (existsSync("scripts/.rebalance.json")) {
+    console.log("Some Patiala doctors were moved into these hospitals. Run `node scripts/rebalance-doctors.mjs --undo` first.");
+    return;
+  }
   const del = async (table, ids, label) => {
     if (!ids.length) return;
     const { data, error } = await sb.from(table).delete().in("id", ids).select("id");

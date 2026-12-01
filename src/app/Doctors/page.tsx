@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { RatingSummary } from "@/components/StarRating";
-import { CITY_NAMES, inCity } from "@/lib/cities";
+import { CITY_NAMES, cityFromText, inCity } from "@/lib/cities";
+import { TEAM_DOCTOR_IDS } from "@/lib/teamDoctors";
 import { useCity } from "@/lib/useCity";
 
 type Doctor = {
@@ -85,6 +86,33 @@ export default function DoctorsPage() {
   }, [doctors, hospital, specialization, search, sort, city]);
 
   const hasFilters = Boolean(search || hospital || specialization);
+
+  // City -> hospital -> doctors. Hospitals with team doctors come first in a city,
+  // and team doctors come first in their hospital.
+  const groups = useMemo(() => {
+    const cityMap = new Map<string, Map<string, Doctor[]>>();
+    for (const d of visible) {
+      const cityName = cityFromText(d.hospital_location) || d.hospital_location?.trim() || "Other";
+      if (!cityMap.has(cityName)) cityMap.set(cityName, new Map());
+      const hospitals = cityMap.get(cityName)!;
+      const key = d.hospital_name || "Other";
+      hospitals.set(key, [...(hospitals.get(key) ?? []), d]);
+    }
+    const team = (d: Doctor) => (TEAM_DOCTOR_IDS.has(d.id) ? 1 : 0);
+    const cityRank = (c: string) => (CITY_NAMES.includes(c) ? CITY_NAMES.indexOf(c) : CITY_NAMES.length);
+    return [...cityMap.entries()]
+      .sort(([a], [b]) => cityRank(a) - cityRank(b) || a.localeCompare(b))
+      .map(([cityName, hospitals]) => ({
+        city: cityName,
+        hospitals: [...hospitals.entries()]
+          .map(([name, docs]) => ({ name, doctors: [...docs].sort((a, b) => team(b) - team(a)) }))
+          .sort(
+            (a, b) =>
+              b.doctors.filter((d) => team(d)).length - a.doctors.filter((d) => team(d)).length ||
+              a.name.localeCompare(b.name)
+          ),
+      }));
+  }, [visible]);
 
   return (
     <div className="bg-white">
@@ -188,41 +216,60 @@ export default function DoctorsPage() {
           </p>
         ) : null}
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((doc) => (
-            <Link
-              key={doc.id}
-              href={`/Doctors/${doc.id}`}
-              className="group rounded-xl border p-5 text-gray-600 transition hover:shadow-lg"
-            >
-              <div className="mb-4 h-72 overflow-hidden rounded-lg bg-gray-100">
-                {doc.image_url ? (
-                  <img
-                    src={doc.image_url}
-                    alt={doc.name}
-                    className="h-full w-full object-cover transition group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-serif text-5xl text-gray-400">
-                    {doc.name.replace(/^Dr\.?\s*/, "").charAt(0)}
+        <div className="space-y-14">
+          {groups.map((group) => (
+            <div key={group.city}>
+              <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-600">{group.city}</p>
+              <div className="space-y-10">
+                {group.hospitals.map((h) => (
+                  <div key={h.name}>
+                    <h2 className="mb-5 border-b pb-2 font-serif text-2xl font-semibold text-gray-800">
+                      {h.name}
+                      <span className="ml-2 text-sm font-normal text-gray-400">
+                        {h.doctors.length} doctor{h.doctors.length === 1 ? "" : "s"}
+                      </span>
+                    </h2>
+                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                      {h.doctors.map((doc) => (
+                        <Link
+                          key={doc.id}
+                          href={`/Doctors/${doc.id}`}
+                          className="group rounded-xl border p-5 text-gray-600 transition hover:shadow-lg"
+                        >
+                          <div className="mb-4 h-72 overflow-hidden rounded-lg bg-gray-100">
+                            {doc.image_url ? (
+                              <img
+                                src={doc.image_url}
+                                alt={doc.name}
+                                className="h-full w-full object-cover transition group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center font-serif text-5xl text-gray-400">
+                                {doc.name.replace(/^Dr\.?\s*/, "").charAt(0)}
+                              </div>
+                            )}
+                          </div>
+                          <h3 className="font-serif text-xl font-semibold text-gray-800">{doc.name}</h3>
+                          <p className="mt-1 text-gray-500">
+                            {doc.specialization} • {doc.hospital_name}
+                            {doc.hospital_location ? `, ${doc.hospital_location}` : ""}
+                          </p>
+                          <div className="mt-2">
+                            <RatingSummary rating={doc.rating} count={doc.review_count} />
+                          </div>
+                          <div className="mt-3 flex items-center justify-between text-sm">
+                            <span>
+                              {doc.experience_years !== null ? `${doc.experience_years} yrs experience` : ""}
+                            </span>
+                            <span className="font-medium underline">VIEW PROFILE →</span>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                )}
+                ))}
               </div>
-              <h3 className="font-serif text-xl font-semibold text-gray-800">{doc.name}</h3>
-              <p className="mt-1 text-gray-500">
-                {doc.specialization} • {doc.hospital_name}
-                {doc.hospital_location ? `, ${doc.hospital_location}` : ""}
-              </p>
-              <div className="mt-2">
-                <RatingSummary rating={doc.rating} count={doc.review_count} />
-              </div>
-              <div className="mt-3 flex items-center justify-between text-sm">
-                <span>
-                  {doc.experience_years !== null ? `${doc.experience_years} yrs experience` : ""}
-                </span>
-                <span className="font-medium underline">VIEW PROFILE →</span>
-              </div>
-            </Link>
+            </div>
           ))}
         </div>
       </section>

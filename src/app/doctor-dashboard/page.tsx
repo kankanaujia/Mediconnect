@@ -21,6 +21,7 @@ import {
 } from "@/lib/doctorSchedule";
 import { supabase } from "@/lib/supabase";
 import WeekCalendar from "@/components/doctor/WeekCalendar";
+import MonthCalendar from "@/components/doctor/MonthCalendar";
 import RequestsList, { type DoctorRequest } from "@/components/panel/RequestsList";
 
 type Slot = {
@@ -92,6 +93,9 @@ export default function DoctorDashboard() {
   const [loading, setLoading] = useState(true);
   const [showProfile, setShowProfile] = useState(false);
   const [bookingView, setBookingView] = useState<"list" | "week">("list");
+  const [showPastBookings, setShowPastBookings] = useState(false);
+  // Page-load time; slots before it are history and not offered again.
+  const [loadedAt] = useState(() => Date.now());
   const [requests, setRequests] = useState<DoctorRequest[]>([]);
   const [requestNotice, setRequestNotice] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
@@ -175,6 +179,22 @@ export default function DoctorDashboard() {
     [bookings],
   );
 
+  // Upcoming bookings first; completed and cancelled ones only on request, newest first.
+  const pastBookingCount = useMemo(
+    () => bookings.filter((booking) => booking.meta.status !== "booked").length,
+    [bookings],
+  );
+  const listedBookings = useMemo(() => {
+    const upcoming = bookings.filter((booking) => booking.meta.status === "booked");
+    if (!showPastBookings) return upcoming;
+    const past = bookings
+      .filter((booking) => booking.meta.status !== "booked")
+      .sort((a, b) =>
+        `${b.appointment_date}${b.appointment_time}`.localeCompare(`${a.appointment_date}${a.appointment_time}`),
+      );
+    return [...upcoming, ...past];
+  }, [bookings, showPastBookings]);
+
   const isSlotBooked = useCallback((slot: Slot) =>
     activeBookings.some((booking) => {
       if (booking.meta.slotId) {
@@ -191,8 +211,8 @@ export default function DoctorDashboard() {
     }), [activeBookings]);
 
   const availableSlots = useMemo(
-    () => slots.filter((slot) => !isSlotBooked(slot)),
-    [slots, isSlotBooked],
+    () => slots.filter((slot) => !isSlotBooked(slot) && new Date(slot.date).getTime() >= loadedAt),
+    [slots, isSlotBooked, loadedAt],
   );
 
   const availableSlotDates = useMemo(() => {
@@ -812,6 +832,16 @@ export default function DoctorDashboard() {
         </div>
       ) : null}
 
+      {user?.id ? (
+        <section className="mb-8 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-1 text-xl font-semibold text-gray-900 sm:text-2xl">My Schedule</h2>
+          <p className="mb-4 text-sm text-gray-500">
+            Every booking and slot for the last 3 months and the month ahead. Click a day for its timetable.
+          </p>
+          <MonthCalendar doctorId={user.id} />
+        </section>
+      ) : null}
+
       <section className="mb-8 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-semibold text-gray-900 sm:text-2xl">My Requests</h2>
@@ -965,12 +995,12 @@ export default function DoctorDashboard() {
             {bookingView === "week" ? <WeekCalendar bookings={bookings} /> : null}
 
             <div className={bookingView === "week" ? "hidden" : "space-y-4"}>
-              {bookings.length === 0 ? (
+              {listedBookings.length === 0 ? (
                 <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
-                  No bookings yet.
+                  No upcoming bookings.
                 </p>
               ) : (
-                bookings.map((booking) => (
+                listedBookings.map((booking) => (
                   <div
                     key={booking.id}
                     className="rounded-xl border border-gray-200 p-5 hover:border-gray-300 transition-colors"
@@ -1067,6 +1097,15 @@ export default function DoctorDashboard() {
                   </div>
                 ))
               )}
+              {pastBookingCount ? (
+                <button
+                  type="button"
+                  onClick={() => setShowPastBookings((v) => !v)}
+                  className="w-full rounded-xl border border-dashed py-2 text-sm text-gray-600 hover:bg-gray-50"
+                >
+                  {showPastBookings ? "Hide past appointments" : `Show past appointments (${pastBookingCount})`}
+                </button>
+              ) : null}
             </div>
           </section>
         </div>
