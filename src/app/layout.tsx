@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Smart Medical Appointment Platform",
   applicationName: "MediConnect",
   appleWebApp: { capable: true, title: "MediConnect", statusBarStyle: "default" },
-  icons: { apple: "/pwa-icon/180" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/pwa-icon/192", sizes: "192x192" }], apple: "/pwa-icon/180" },
 };
 
 export const viewport: Viewport = {

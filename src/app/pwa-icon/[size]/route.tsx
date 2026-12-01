@@ -16,15 +16,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ size: s
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0891b2",
-          color: "white",
-          fontSize: size * 0.42,
-          fontWeight: 800,
-          fontFamily: "sans-serif",
-          letterSpacing: -size * 0.01,
+          background: "linear-gradient(135deg, #22d3ee, #0e7490)",
         }}
       >
-        MC
+        {/* Same white medical cross as /favicon.svg */}
+        <div style={{ position: "relative", width: size * 0.62, height: size * 0.62, display: "flex" }}>
+          <div style={{ position: "absolute", left: "30%", top: 0, width: "40%", height: "100%", background: "white" }} />
+          <div style={{ position: "absolute", top: "30%", left: 0, height: "40%", width: "100%", background: "white" }} />
+        </div>
       </div>
     ),
     {
