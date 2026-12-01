@@ -147,7 +147,7 @@ export default function DoctorDashboard() {
       if (bookingsRes.status === 401) {
         // Saved login has expired: clear it and go back to the login page.
         localStorage.removeItem("doctor");
-        router.push("/Doctor_login");
+        router.push("/login");
         return;
       }
 
@@ -247,7 +247,7 @@ export default function DoctorDashboard() {
     const storedUser = localStorage.getItem("doctor");
 
     if (!storedUser) {
-      router.push("/Doctor_login");
+      router.push("/login");
       return;
     }
 
@@ -291,12 +291,6 @@ export default function DoctorDashboard() {
       return;
     }
     setShowProfile(false);
-  };
-
-  const handleLogout = () => {
-    void fetch("/api/auth/logout", { method: "POST" });
-    localStorage.removeItem("doctor");
-    router.push("/Doctor_login");
   };
 
   const handleCreateSlot = async (e: FormEvent<HTMLFormElement>) => {
@@ -714,12 +708,6 @@ export default function DoctorDashboard() {
             className="rounded-lg border border-gray-300 bg-white px-5 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
           >
             My public profile
-          </button>
-          <button
-            onClick={handleLogout}
-            className="rounded-lg bg-red-100 px-5 py-2 text-red-600 hover:bg-red-200 transition-colors"
-          >
-            Logout
           </button>
         </div>
       </div>

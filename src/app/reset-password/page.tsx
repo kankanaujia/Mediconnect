@@ -8,10 +8,10 @@ import AuthCard, { inputClass, labelClass, primaryButtonClass } from "@/componen
 const MIN_PASSWORD_LENGTH = 8;
 
 const loginPages: Record<string, string> = {
-  patient: "/Patient_login",
-  doctor: "/Doctor_login",
-  admin: "/admin/login",
-  hospital: "/hospital/login",
+  patient: "/login",
+  doctor: "/login",
+  admin: "/login",
+  hospital: "/login",
 };
 
 function ResetPasswordForm() {
@@ -72,7 +72,7 @@ function ResetPasswordForm() {
           Your password has been changed. You can now log in with the new password.
         </div>
         <Link
-          href={loginPages[doneRole] ?? "/Patient_login"}
+          href={loginPages[doneRole] ?? "/login"}
           className={`${primaryButtonClass} mt-6 block text-center`}
         >
           Go to login

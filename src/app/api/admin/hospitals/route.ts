@@ -100,7 +100,7 @@ export async function PATCH(req: Request) {
         approved
           ? [`Hi ${member.name},`, `${data.name} is now live on MediConnect. Log in to manage your doctors and appointments.`]
           : [`Hi ${member.name},`, `The registration for ${data.name} was not approved. Please contact MediConnect for details.`],
-        approved ? { label: "Log in", url: `${appBaseUrl(req)}/hospital/login` } : undefined
+        approved ? { label: "Log in", url: `${appBaseUrl(req)}/login` } : undefined
       );
       return sendEmail({
         to: member.email,

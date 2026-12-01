@@ -46,7 +46,7 @@ export default function HospitalSignupPage() {
     return (
       <AuthCard title="Registration Received">
         <div className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{done}</div>
-        <Link href="/hospital/login" className={`${primaryButtonClass} mt-6 block text-center`}>
+        <Link href="/login" className={`${primaryButtonClass} mt-6 block text-center`}>
           Go to hospital login
         </Link>
       </AuthCard>
@@ -106,7 +106,7 @@ export default function HospitalSignupPage() {
 
       <p className="mt-6 text-center text-sm text-gray-500">
         Already registered?{" "}
-        <Link href="/hospital/login" className="text-blue-500 hover:underline">
+        <Link href="/login" className="text-blue-500 hover:underline">
           Log in
         </Link>
       </p>

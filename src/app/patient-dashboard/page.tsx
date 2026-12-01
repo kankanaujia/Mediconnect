@@ -150,7 +150,7 @@ export default function PatientDashboard() {
     const storedUser = localStorage.getItem("user");
 
     if (!storedUser) {
-      router.push("/Patient_login");
+      router.push("/login");
       return;
     }
 
@@ -311,7 +311,7 @@ export default function PatientDashboard() {
   const handleLogout = () => {
     void fetch("/api/auth/logout", { method: "POST" });
     localStorage.removeItem("user");
-    router.push("/Patient_login");
+    router.push("/login");
   };
 
   async function loadPatientBookings(patientId: string) {
@@ -736,13 +736,6 @@ export default function PatientDashboard() {
             <span className="max-w-140px truncate text-sm font-medium text-gray-700">
               {displayName}
             </span>
-          </button>
-
-          <button
-            onClick={handleLogout}
-            className="rounded-lg border border-red-500 px-5 py-2 text-red-600 transition hover:bg-red-300 cursor-pointer"
-          >
-            Logout
           </button>
         </div>
       </div>

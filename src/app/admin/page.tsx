@@ -114,7 +114,7 @@ export default function AdminDashboardPage() {
     const changesRes = await fetch("/api/doctor-requests");
 
     if (statsRes.status === 401) {
-      router.replace("/admin/login");
+      router.replace("/login");
       return;
     }
 
@@ -218,11 +218,6 @@ export default function AdminDashboardPage() {
     await loadAll();
   };
 
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/admin/login");
-  };
-
   const pending = doctors.filter((d) => d.status === "pending");
   const visibleDoctors = doctors.filter((d) => doctorFilter === "all" || d.status === doctorFilter);
   const visibleBookings = bookings.filter(
@@ -237,12 +232,6 @@ export default function AdminDashboardPage() {
             <h1 className="text-3xl font-bold text-gray-800">Admin Panel</h1>
             <p className="text-gray-500">Approve doctors, manage hospitals and review bookings</p>
           </div>
-          <button
-            onClick={() => void logout()}
-            className="rounded-lg border border-red-500 px-5 py-2 text-red-600 transition hover:bg-red-50"
-          >
-            Logout
-          </button>
         </div>
 
         <div className="mt-8 flex gap-1 overflow-x-auto border-b border-gray-200">

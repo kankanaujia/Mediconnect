@@ -316,7 +316,7 @@ export default function PatientSignup() {
               <p className="text-sm text-[#5f5b56]">
                 Already have an account?{" "}
                 <Link
-                  href="/Patient_login"
+                  href="/login"
                   className="font-medium text-black underline underline-offset-4"
                 >
                   Login here

@@ -36,7 +36,7 @@ export async function reviewDoctor(
             `Hi ${data.name},`,
             "Your MediConnect doctor account was not approved. Please contact the hospital if you think this is a mistake.",
           ],
-      approved ? { label: "Log in", url: `${baseUrl}/Doctor_login` } : undefined
+      approved ? { label: "Log in", url: `${baseUrl}/login` } : undefined
     );
     await sendEmail({
       to: data.email,

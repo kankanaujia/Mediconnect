@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Phone, Mail, MapPin } from "lucide-react";
 
 export default function Footer() {
-  const router = useRouter();
   return (
     <footer className="relative bg-linear-to-b from-gray-900 to-gray-800 pt-14 md:pt-20 px-5 md:px-10">
       
@@ -39,10 +37,10 @@ export default function Footer() {
               { label: "Home", href: "/" },
               { label: "Hospitals", href: "/Hospitals" },
               { label: "Find Doctors", href: "/Doctors" },
-              { label: "Doctor Sign Up", href: "/Doctor_signup" },
-              { label: "For Hospitals", href: "/hospital/login" },
+              { label: "Login", href: "/login" },
+              { label: "Sign up", href: "/signup" },
+              { label: "Register a hospital", href: "/hospital/signup" },
               { label: "Privacy Policy", href: "/privacy" },
-              { label: "Admin", href: "/admin/login" },
             ].map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="transition hover:text-white">
@@ -59,18 +57,9 @@ export default function Footer() {
             Services
           </h3>
           <ul className="space-y-2 text-gray-300 text-sm font-serif">
-            <button
-              onClick={() => router.push("/Patient_login")}
-              className="mt-1 border-b font-serif border-gray-800 text-sm flex items-center hover:text-black transition cursor-pointer"
-            >
-            <li className="hover:text-white cursor-pointer transition">Patient login</li>
-            </button>
-            <button
-              onClick={() => router.push("/Doctor_login")}
-              className="mt-1 border-b font-serif border-gray-800  text-sm flex items-center hover:text-black transition cursor-pointer"
-            >
-            <li className="hover:text-white cursor-pointer transition">Doctor login</li>
-            </button>
+            <li><Link href="/Doctors" className="transition hover:text-white">Find a doctor</Link></li>
+            <li><Link href="/book-appointment" className="transition hover:text-white">Book an appointment</Link></li>
+            <li><Link href="/Doctor_signup" className="transition hover:text-white">Join as a doctor</Link></li>
             {/* <li className="hover:text-white transition">Specialist Consultations</li> 
             <li className="hover:text-white transition">Hospital Network</li>
             <li className="hover:text-white transition">Medical Records</li>*/}

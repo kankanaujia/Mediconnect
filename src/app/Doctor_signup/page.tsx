@@ -81,7 +81,7 @@ export default function DoctorSignupPage() {
     return (
       <AuthCard title="Application Received">
         <div className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{done}</div>
-        <Link href="/Doctor_login" className={`${primaryButtonClass} mt-6 block text-center`}>
+        <Link href="/login" className={`${primaryButtonClass} mt-6 block text-center`}>
           Back to doctor login
         </Link>
       </AuthCard>
@@ -170,7 +170,7 @@ export default function DoctorSignupPage() {
 
       <p className="mt-6 text-center text-sm text-gray-500">
         Already registered?{" "}
-        <Link href="/Doctor_login" className="text-blue-500 hover:underline">
+        <Link href="/login" className="text-blue-500 hover:underline">
           Log in
         </Link>
       </p>

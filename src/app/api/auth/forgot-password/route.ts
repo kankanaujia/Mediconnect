@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { accountTables, parseRole } from "@/lib/accounts";
+import type { SessionRole } from "@/lib/session";
 import { appBaseUrl, emailLayout, sendEmail } from "@/lib/email";
 import { clientIp, hitRateLimit, tooManyAttempts } from "@/lib/rateLimit";
 
@@ -18,13 +19,19 @@ const genericResponse = () =>
     { status: 200 }
   );
 
+const ROLES: SessionRole[] = ["patient", "doctor", "hospital", "admin"];
+
+/**
+ * POST { email, role? }. Without a role, a reset link is sent for every
+ * MediConnect account (patient, doctor, hospital, admin) that uses this email.
+ */
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { role?: string; email?: string };
-  const role = parseRole(body.role);
+  const askedRole = body.role ? parseRole(body.role) : null;
   const email = (body.email ?? "").trim();
 
-  if (!role || !email) {
-    return NextResponse.json({ error: "Role and email are required" }, { status: 400 });
+  if (!email || (body.role && !askedRole)) {
+    return NextResponse.json({ error: "Email is required" }, { status: 400 });
   }
 
   // Limit reset emails: 5 per IP and 3 per address every 15 minutes.
@@ -36,48 +43,46 @@ export async function POST(req: Request) {
     return tooManyAttempts(wait);
   }
 
-  const { data: account } = await supabaseAdmin
-    .from(accountTables[role])
-    .select("id, name, email")
-    .eq("email", email)
-    .maybeSingle();
+  for (const role of askedRole ? [askedRole] : ROLES) {
+    const { data: account } = await supabaseAdmin
+      .from(accountTables[role])
+      .select("id, name, email")
+      .eq("email", email)
+      .maybeSingle();
+    if (!account) continue;
 
-  if (!account) {
-    return genericResponse();
+    // One live link at a time: retire any earlier unused links for this account.
+    await supabaseAdmin
+      .from("password_reset_tokens")
+      .update({ used_at: new Date().toISOString() })
+      .eq("role", role)
+      .eq("user_id", account.id)
+      .is("used_at", null);
+
+    const token = randomBytes(32).toString("base64url");
+    const { error } = await supabaseAdmin.from("password_reset_tokens").insert({
+      role,
+      user_id: account.id,
+      token_hash: createHash("sha256").update(token).digest("hex"),
+      expires_at: new Date(Date.now() + TOKEN_TTL_MINUTES * 60 * 1000).toISOString(),
+    });
+    if (error) {
+      console.error("[forgot-password] could not store token", error.message);
+      return NextResponse.json({ error: "Could not start password reset" }, { status: 500 });
+    }
+
+    const link = `${appBaseUrl(req)}/reset-password?token=${token}`;
+    const { html, text } = emailLayout(
+      "Reset your password",
+      [
+        `Hi ${account.name || "there"},`,
+        `We received a request to reset the password of your MediConnect ${role} account. The link below works once and expires in ${TOKEN_TTL_MINUTES} minutes.`,
+        "If you did not ask for this, you can ignore this email and your password will stay the same.",
+      ],
+      { label: "Reset password", url: link }
+    );
+    await sendEmail({ to: account.email, subject: "Reset your MediConnect password", html, text });
   }
-
-  // One live link at a time: retire any earlier unused links for this account.
-  await supabaseAdmin
-    .from("password_reset_tokens")
-    .update({ used_at: new Date().toISOString() })
-    .eq("role", role)
-    .eq("user_id", account.id)
-    .is("used_at", null);
-
-  const token = randomBytes(32).toString("base64url");
-  const { error } = await supabaseAdmin.from("password_reset_tokens").insert({
-    role,
-    user_id: account.id,
-    token_hash: createHash("sha256").update(token).digest("hex"),
-    expires_at: new Date(Date.now() + TOKEN_TTL_MINUTES * 60 * 1000).toISOString(),
-  });
-
-  if (error) {
-    console.error("[forgot-password] could not store token", error.message);
-    return NextResponse.json({ error: "Could not start password reset" }, { status: 500 });
-  }
-
-  const link = `${appBaseUrl(req)}/reset-password?token=${token}`;
-  const { html, text } = emailLayout(
-    "Reset your password",
-    [
-      `Hi ${account.name || "there"},`,
-      `We received a request to reset your MediConnect password. The link below works once and expires in ${TOKEN_TTL_MINUTES} minutes.`,
-      "If you did not ask for this, you can ignore this email and your password will stay the same.",
-    ],
-    { label: "Reset password", url: link }
-  );
-  await sendEmail({ to: account.email, subject: "Reset your MediConnect password", html, text });
 
   return genericResponse();
 }
