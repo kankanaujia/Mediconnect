@@ -34,13 +34,16 @@ const INFO: Record<string, HospitalInfo> = {
   "pgimer chandigarh": {
     desc: "Postgraduate Institute of Medical Education and Research, a premier government teaching hospital serving North India.",
     website: "https://pgimer.edu.in/",
+    image: "/images/hospitals/pgimer-chandigarh.jpg",
   },
   "government medical college and hospital": {
     desc: "A government teaching hospital in Sector 32 offering affordable care across all major specialities.",
     website: "https://gmch.gov.in/",
+    image: "/images/hospitals/gmch-chandigarh.jpg",
   },
   "healing hospital": {
     desc: "A private multispeciality hospital in Sector 34 with emergency, surgical and outpatient services.",
+    image: "/images/hospitals/healing-chandigarh.jpg",
   },
   "dayanand medical college and hospital": {
     desc: "One of Punjab's largest teaching hospitals, known for cardiology, neurosciences and cancer care.",
