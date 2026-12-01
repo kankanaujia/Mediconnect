@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState } from "react";
 import { Video } from "lucide-react";
 
@@ -35,7 +36,7 @@ export default function VideoCallButton({
     const data = await res.json();
     setBusy(false);
     if (!res.ok) {
-      alert(data.error || "Could not open the call");
+      toast.error(data.error || "Could not open the call");
       return;
     }
     window.open(data.url, "_blank", "noopener");

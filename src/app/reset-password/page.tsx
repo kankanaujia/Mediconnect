@@ -1,5 +1,6 @@
 "use client";
 
+import PasswordInput from "@/components/PasswordInput";
 import Link from "next/link";
 import { Suspense, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
@@ -86,8 +87,7 @@ function ResetPasswordForm() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
           <label className={labelClass}>New password</label>
-          <input
-            type="password"
+          <PasswordInput
             className={inputClass}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -97,8 +97,7 @@ function ResetPasswordForm() {
         </div>
         <div>
           <label className={labelClass}>Confirm new password</label>
-          <input
-            type="password"
+          <PasswordInput
             className={inputClass}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}

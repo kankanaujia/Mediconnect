@@ -1,5 +1,6 @@
 "use client";
 
+import { MapListSkeleton } from "@/components/Skeleton";
 import { useEffect, useMemo, useState } from "react";
 import CitySelect from "@/components/CitySelect";
 import { inCity } from "@/lib/cities";
@@ -71,7 +72,7 @@ export default function HospitalLocationsSection({ compact = false }: { compact?
         )}
 
         {loading ? (
-          <p className="py-16 text-center text-gray-500">Loading hospitals...</p>
+          <MapListSkeleton height={compact ? "h-[300px] md:h-[360px]" : "h-[300px] md:h-[420px]"} />
         ) : (
           <div className="flex flex-col gap-6 md:flex-row md:gap-8">
             <div

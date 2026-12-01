@@ -1,5 +1,6 @@
 "use client";
 
+import PasswordInput from "@/components/PasswordInput";
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import AuthCard, { inputClass, labelClass, primaryButtonClass } from "@/components/auth/AuthCard";
@@ -102,7 +103,7 @@ export default function HospitalSignupPage() {
         </div>
         <div>
           <label className={labelClass}>Password * (min 8 characters)</label>
-          <input name="password" type="password" minLength={8} className={inputClass} value={form.password} onChange={update} required />
+          <PasswordInput name="password" minLength={8} className={inputClass} value={form.password} onChange={update} required />
         </div>
 
         {error ? <p className="text-sm text-red-600">{error}</p> : null}

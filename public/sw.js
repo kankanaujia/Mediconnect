@@ -1,12 +1,12 @@
 // MediConnect service worker: makes the app installable and shows an offline page.
 // It never caches API calls or personal data, only the public app shell.
 
-const CACHE = "mediconnect-v1";
+const CACHE = "mediconnect-v2";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/pwa-icon/192"])).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/icons/icon-192.png"])).then(() => self.skipWaiting())
   );
 });
 

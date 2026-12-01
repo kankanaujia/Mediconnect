@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardSkeleton } from "@/components/Skeleton";
+import { toast, confirmDialog } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import RequestsList, { type DoctorRequest } from "@/components/panel/RequestsList";
@@ -126,7 +128,7 @@ export default function HospitalPanelPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error || "Could not update the request");
+      toast.error(data.error || "Could not update the request");
     } else {
       setNotice(action === "approve" ? "Request approved and applied." : "Request rejected.");
     }
@@ -140,18 +142,18 @@ export default function HospitalPanelPage() {
       body: JSON.stringify({ id, action }),
     });
     const data = await res.json();
-    if (!res.ok) alert(data.error || "Could not update the doctor");
+    if (!res.ok) toast.error(data.error || "Could not update the doctor");
     await loadAll();
   };
 
   const cancelBooking = async (b: Booking) => {
     const paid = b.meta.paymentStatus === "paid";
-    if (!window.confirm(`Cancel ${b.patient_name}'s appointment with ${b.doctor_name}?${paid ? " The payment will be refunded in full." : ""}`)) {
+    if (!await confirmDialog(`Cancel ${b.patient_name}'s appointment with ${b.doctor_name}?${paid ? " The payment will be refunded in full." : ""}`)) {
       return;
     }
     const res = await fetch(`/api/bookings/${b.id}/cancel`, { method: "POST" });
     const data = await res.json();
-    if (!res.ok) alert(data.error || "Could not cancel");
+    if (!res.ok) toast.error(data.error || "Could not cancel");
     await loadAll();
   };
 
@@ -164,7 +166,7 @@ export default function HospitalPanelPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error || "Could not save");
+      toast.error(data.error || "Could not save");
       return;
     }
     setNotice("Hospital details saved.");
@@ -216,7 +218,7 @@ export default function HospitalPanelPage() {
           ))}
         </div>
 
-        {!overview ? <p className="mt-10 text-gray-500">Loading...</p> : null}
+        {!overview ? <DashboardSkeleton /> : null}
 
         {overview && tab === "overview" ? (
           <div className="mt-8 space-y-6">

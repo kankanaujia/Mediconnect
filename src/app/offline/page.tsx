@@ -1,4 +1,4 @@
-export const metadata = { title: "Offline | MediConnect" };
+export const metadata = { title: "Offline" };
 
 export default function OfflinePage() {
   return (

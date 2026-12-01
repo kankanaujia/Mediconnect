@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- doctor photos are external URLs entered by doctors, so plain <img> is used */
 
+import { ProfileSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, Building2, GraduationCap, IndianRupee, Stethoscope } from "lucide-react";
@@ -63,7 +64,7 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
   }
 
   if (!doctor) {
-    return <div className="px-6 pb-20 pt-40 text-center text-gray-500">Loading profile...</div>;
+    return <ProfileSkeleton />;
   }
 
   const facts = [

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Building2, Stethoscope, UserRound } from "lucide-react";
 
-export const metadata = { title: "Sign up | MediConnect" };
+export const metadata = { title: "Sign up" };
 
 const options = [
   {

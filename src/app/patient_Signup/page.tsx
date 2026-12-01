@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
@@ -55,7 +56,7 @@ export default function PatientSignup() {
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported in this browser.");
+      toast.error("Geolocation is not supported in this browser.");
       return;
     }
 
@@ -70,7 +71,7 @@ export default function PatientSignup() {
         setFetchingLocation(false);
       },
       () => {
-        alert("Unable to retrieve your location.");
+        toast.error("Unable to retrieve your location.");
         setFetchingLocation(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -93,7 +94,7 @@ export default function PatientSignup() {
       const data = await res.json();
 
       if (!res.ok) {
-        alert(data.error || "Signup failed");
+        toast.error(data.error || "Signup failed");
         setLoading(false);
         return;
       }
@@ -103,7 +104,7 @@ export default function PatientSignup() {
       router.push("/patient-dashboard");
     } catch (err) {
       console.error(err);
-      alert("Something went wrong");
+      toast.error("Something went wrong");
       setLoading(false);
     }
   };
