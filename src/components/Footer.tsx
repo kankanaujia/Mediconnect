@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Phone, Mail, MapPin } from "lucide-react";
+import { Phone, Mail, MapPin, ShieldCheck } from "lucide-react";
 import { CITY_NAMES } from "@/lib/cities";
 import { useCity } from "@/lib/useCity";
 
@@ -37,6 +37,15 @@ export default function Footer() {
           <p className="text-gray-300 text-sm font-serif leading-relaxed">
             Your centralized platform for accessing quality healthcare across Punjab and Delhi.
           </p>
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-serif text-gray-300 transition hover:border-white/40 hover:text-white"
+            >
+              <ShieldCheck size={14} className="text-cyan-400" />
+              Admin login
+            </Link>
+          </div>
         </div>
 
         {/* Column 2 */}
